@@ -1,0 +1,849 @@
+{
+ "source": "05_Danh_muc_KPI_7_nhom_Ra_soat_v1_1.xlsx",
+ "source_sha256": "2d4f1d01c7de672e29f0f4a7261f7f86b31ba201fb09b0710cd6486f1c1c7f72",
+ "status": "DRAFT_REVIEW",
+ "new_jobs": [
+  {
+   "department_code": "NS",
+   "code": "NS.01",
+   "category": "Nhân sự",
+   "name": "Tiếp nhận và chuẩn hóa yêu cầu tuyển dụng",
+   "deliverable": "Phiếu yêu cầu tuyển dụng đầy đủ được xác nhận",
+   "complexity": 2,
+   "acceptance": "Theo yêu cầu đã duyệt; yêu cầu rõ vị trí, số lượng, tiêu chí, thời hạn",
+   "scale_unit": "Số vị trí / độ phức tạp yêu cầu",
+   "evidence_guidance": "Phiếu yêu cầu, xác nhận đầu mối",
+   "exclusions": "Không tính riêng cho hoạt động nhắc/trao đổi nội bộ",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Theo yêu cầu đã duyệt; yêu cầu rõ vị trí, số lượng, tiêu chí, thời hạn",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "NS",
+   "code": "NS.02",
+   "category": "Nhân sự",
+   "name": "Đăng tuyển và quản lý kênh tuyển dụng",
+   "deliverable": "Tin tuyển dụng đã đăng đúng kênh, lưu liên kết",
+   "complexity": 2,
+   "acceptance": "Nội dung đúng phê duyệt; đăng đủ kênh và thời gian yêu cầu",
+   "scale_unit": "Số vị trí và kênh",
+   "evidence_guidance": "Link/bản chụp tin đăng",
+   "exclusions": "Không tính mỗi lần chia sẻ lại một tin",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Nội dung đúng phê duyệt; đăng đủ kênh và thời gian yêu cầu",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "NS",
+   "code": "NS.03",
+   "category": "Nhân sự",
+   "name": "Sàng lọc hồ sơ ứng viên theo tiêu chí",
+   "deliverable": "Danh sách ứng viên phân loại và khuyến nghị",
+   "complexity": 3,
+   "acceptance": "Tiêu chí nhất quán; dữ liệu có căn cứ; bảo mật thông tin",
+   "scale_unit": "Số hồ sơ hợp lệ",
+   "evidence_guidance": "Bảng sàng lọc và hồ sơ quyền truy cập hạn chế",
+   "exclusions": "Không tính trùng với nhiệm vụ điều phối phỏng vấn",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Tiêu chí nhất quán; dữ liệu có căn cứ; bảo mật thông tin",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "NS",
+   "code": "NS.04",
+   "category": "Nhân sự",
+   "name": "Điều phối phỏng vấn và tổng hợp phản hồi",
+   "deliverable": "Lịch phỏng vấn và phiếu phản hồi tổng hợp",
+   "complexity": 3,
+   "acceptance": "Đúng thành phần, lịch; kết quả và bước tiếp theo được ghi nhận",
+   "scale_unit": "Số buổi / số ứng viên",
+   "evidence_guidance": "Lịch họp, xác nhận, phiếu phỏng vấn",
+   "exclusions": "Không tự đánh giá thay hội đồng tuyển dụng",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Đúng thành phần, lịch; kết quả và bước tiếp theo được ghi nhận",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "NS",
+   "code": "NS.05",
+   "category": "Nhân sự",
+   "name": "Thông báo kết quả tuyển dụng và chuẩn bị tiếp nhận",
+   "deliverable": "Hồ sơ chấp thuận và danh sách onboarding",
+   "complexity": 3,
+   "acceptance": "Thông báo đúng mẫu/thẩm quyền; bộ phận liên quan được phối hợp",
+   "scale_unit": "Số người tiếp nhận",
+   "evidence_guidance": "Thư mời, xác nhận, checklist tiếp nhận",
+   "exclusions": "Không tính việc tự quyết mức lương/phê duyệt tuyển dụng",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Thông báo đúng mẫu/thẩm quyền; bộ phận liên quan được phối hợp",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "NS",
+   "code": "NS.06",
+   "category": "Nhân sự",
+   "name": "Chuẩn bị hồ sơ và hợp đồng lao động",
+   "deliverable": "Bộ hồ sơ/hợp đồng hoàn chỉnh để người có quyền ký",
+   "complexity": 4,
+   "acceptance": "Đúng thông tin mẫu được duyệt, đủ trường/đính kèm, đúng hạn",
+   "scale_unit": "Số hồ sơ / mức độ xử lý bổ sung",
+   "evidence_guidance": "Bộ hồ sơ, checklist, số hiệu văn bản",
+   "exclusions": "Không đại diện người sử dụng lao động phê duyệt hay ký",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Đúng thông tin mẫu được duyệt, đủ trường/đính kèm, đúng hạn",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "NS",
+   "code": "NS.07",
+   "category": "Nhân sự",
+   "name": "Theo dõi mốc thử việc, gia hạn và tái ký",
+   "deliverable": "Danh sách mốc hạn, thông báo và hồ sơ đề xuất xử lý",
+   "complexity": 3,
+   "acceptance": "Không bỏ sót hạn; thông tin được đối chiếu; có xác nhận đầu mối",
+   "scale_unit": "Số hồ sơ đến hạn",
+   "evidence_guidance": "Bảng theo dõi, thông báo đã gửi",
+   "exclusions": "Cảnh báo tự động không tự tạo điểm KPI",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Không bỏ sót hạn; thông tin được đối chiếu; có xác nhận đầu mối",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "NS",
+   "code": "NS.08",
+   "category": "Nhân sự",
+   "name": "Đối soát dữ liệu chấm công gửi Kế toán",
+   "deliverable": "Bảng dữ liệu công, phép, làm thêm đã rà soát và bàn giao",
+   "complexity": 4,
+   "acceptance": "Đã đối chiếu nguồn, ghi rõ ngoại lệ, đúng kỳ hạn",
+   "scale_unit": "Số nhân viên / số nguồn công",
+   "evidence_guidance": "Bảng đối soát, biên bản bàn giao",
+   "exclusions": "Không tính lương hoặc duyệt lương",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Đã đối chiếu nguồn, ghi rõ ngoại lệ, đúng kỳ hạn",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "NS",
+   "code": "NS.09",
+   "category": "Nhân sự",
+   "name": "Chuẩn bị và chuyển hồ sơ BHXH cho đầu mối kê khai",
+   "deliverable": "Bộ hồ sơ BHXH đầu vào đủ điều kiện bàn giao",
+   "complexity": 4,
+   "acceptance": "Kiểm tra giấy tờ, dữ liệu; bàn giao đầu mối kê khai; theo dõi bổ sung",
+   "scale_unit": "Số hồ sơ phát sinh",
+   "evidence_guidance": "Danh sách hồ sơ, biên bản giao nhận",
+   "exclusions": "Không trực tiếp kê khai/nộp BHXH",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Kiểm tra giấy tờ, dữ liệu; bàn giao đầu mối kê khai; theo dõi bổ sung",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "NS",
+   "code": "NS.10",
+   "category": "Nhân sự",
+   "name": "Cập nhật hồ sơ nhân sự và biến động lao động",
+   "deliverable": "Hồ sơ và danh sách biến động được cập nhật có kiểm soát",
+   "complexity": 3,
+   "acceptance": "Đúng hồ sơ nguồn, giới hạn truy cập, có dấu vết sửa đổi",
+   "scale_unit": "Số hồ sơ thay đổi hợp lệ",
+   "evidence_guidance": "Lịch sử cập nhật, checklist hồ sơ",
+   "exclusions": "Không đếm mỗi lần sửa trường dữ liệu thành nhiệm vụ mới",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Đúng hồ sơ nguồn, giới hạn truy cập, có dấu vết sửa đổi",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "NS",
+   "code": "NS.11",
+   "category": "Nhân sự",
+   "name": "Soạn biểu mẫu/quy trình nhân sự theo phân công",
+   "deliverable": "Bản dự thảo được phản hồi và bàn giao trình duyệt",
+   "complexity": 4,
+   "acceptance": "Đúng phạm vi được giao; có nguồn chính sách, vòng góp ý",
+   "scale_unit": "Số tài liệu độc lập / phức tạp",
+   "evidence_guidance": "Bản dự thảo, phiếu góp ý",
+   "exclusions": "Không coi bản nháp chưa có sản phẩm bàn giao là hoàn thành",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Đúng phạm vi được giao; có nguồn chính sách, vòng góp ý",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "NS",
+   "code": "NS.12",
+   "category": "Nhân sự",
+   "name": "Tổ chức hậu cần đào tạo hoặc hội nhập",
+   "deliverable": "Buổi/chương trình triển khai, danh sách tham dự và tổng kết",
+   "complexity": 3,
+   "acceptance": "Đúng lịch và hậu cần; lưu kết quả; phân định đầu việc HC",
+   "scale_unit": "Số buổi và quy mô",
+   "evidence_guidance": "Kế hoạch, danh sách, biên bản",
+   "exclusions": "Không tính trùng đầu việc hậu cần do Hành chính thực hiện",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Đúng lịch và hậu cần; lưu kết quả; phân định đầu việc HC",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "NS",
+   "code": "NS.13",
+   "category": "Nhân sự",
+   "name": "Lập hồ sơ điều chuyển, bổ nhiệm hoặc nghỉ việc",
+   "deliverable": "Bộ hồ sơ trình duyệt, bàn giao đầu mối đúng hạn",
+   "complexity": 4,
+   "acceptance": "Đủ giấy tờ theo quyết định có thẩm quyền, bảo mật",
+   "scale_unit": "Số hồ sơ biến động",
+   "evidence_guidance": "Quyết định, checklist bàn giao",
+   "exclusions": "Không tự phê duyệt điều chuyển/bổ nhiệm/nghỉ việc",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Đủ giấy tờ theo quyết định có thẩm quyền, bảo mật",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "NS",
+   "code": "NS.14",
+   "category": "Nhân sự",
+   "name": "Báo cáo tuyển dụng/nhân sự định kỳ được giao",
+   "deliverable": "Báo cáo có số liệu đối soát và nhận định",
+   "complexity": 3,
+   "acceptance": "Nguồn số liệu rõ, đối soát, nộp đúng hạn",
+   "scale_unit": "Số đơn vị dữ liệu / kỳ",
+   "evidence_guidance": "Báo cáo, nguồn đối soát",
+   "exclusions": "Không cộng điểm báo cáo tự động không có phần việc thực tế",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Nguồn số liệu rõ, đối soát, nộp đúng hạn",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "LX",
+   "code": "LX.01",
+   "category": "Lái xe",
+   "name": "Thực hiện nhóm chuyến công tác thông thường trong tuần",
+   "deliverable": "Nhật ký chuyến, kết quả phục vụ và xác nhận chuyến",
+   "complexity": 4,
+   "acceptance": "Thực hiện đúng lệnh điều xe; đầy đủ log; tuân thủ an toàn",
+   "scale_unit": "Số chuyến, km, giờ thực tế hợp lệ",
+   "evidence_guidance": "Booking, nhật ký km/giờ, xác nhận",
+   "exclusions": "CHỈ 1 nhiệm vụ tuần/người cho chuyến thường; không cộng từng chuyến",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Thực hiện đúng lệnh điều xe; đầy đủ log; tuân thủ an toàn",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "LX",
+   "code": "LX.02",
+   "category": "Lái xe",
+   "name": "Thực hiện chuyến đặc biệt phức tạp được giao riêng",
+   "deliverable": "Kết quả chuyến đặc biệt và nhật ký hoàn chỉnh",
+   "complexity": 5,
+   "acceptance": "Có phê duyệt phân loại trước hoặc xác nhận ngoại lệ; an toàn và đủ log",
+   "scale_unit": "Tuyến / độ phức tạp có bằng chứng",
+   "evidence_guidance": "Lệnh xe, lịch trình, log, xác nhận",
+   "exclusions": "Loại chuyến này ra khỏi tổng LX.01 để không trùng điểm",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Có phê duyệt phân loại trước hoặc xác nhận ngoại lệ; an toàn và đủ log",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "LX",
+   "code": "LX.03",
+   "category": "Lái xe",
+   "name": "Kiểm tra an toàn xe đầu/ cuối ngày theo tuần",
+   "deliverable": "Bảng kiểm tuần được hoàn tất, ngoại lệ được xử lý/báo",
+   "complexity": 3,
+   "acceptance": "Đủ hạng mục bắt buộc, ghi nhận lỗi; không bỏ qua cảnh báo nguy hiểm",
+   "scale_unit": "Số ngày có lịch thực tế",
+   "evidence_guidance": "Checklist theo ngày, ảnh khi có lỗi",
+   "exclusions": "Một nhiệm vụ tuần; không cộng điểm mỗi tick",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Đủ hạng mục bắt buộc, ghi nhận lỗi; không bỏ qua cảnh báo nguy hiểm",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "LX",
+   "code": "LX.04",
+   "category": "Lái xe",
+   "name": "Vệ sinh và duy trì tình trạng xe trong tuần",
+   "deliverable": "Xe đạt tiêu chí vệ sinh, bằng chứng kiểm tra tuần",
+   "complexity": 2,
+   "acceptance": "Đạt mức vệ sinh yêu cầu, báo hư hỏng thực tế",
+   "scale_unit": "Số xe được giao / tuần",
+   "evidence_guidance": "Checklist, ảnh, kiểm tra đột xuất",
+   "exclusions": "Không trùng phần vệ sinh bên trong checklist an toàn nếu đã tính",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Đạt mức vệ sinh yêu cầu, báo hư hỏng thực tế",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "LX",
+   "code": "LX.05",
+   "category": "Lái xe",
+   "name": "Thực hiện bảo dưỡng, đăng kiểm theo nhiệm vụ được giao",
+   "deliverable": "Hồ sơ thực hiện, chứng từ và trạng thái xe cập nhật",
+   "complexity": 4,
+   "acceptance": "Có lệnh/phê duyệt chi phí nếu cần; mốc hạn; xe đủ điều kiện tái sử dụng",
+   "scale_unit": "Loại công việc / thời lượng hợp lệ",
+   "evidence_guidance": "Hóa đơn, phiếu dịch vụ, ảnh, trạng thái xe",
+   "exclusions": "Không tự phê duyệt chi phí, không phát sinh điểm từ cảnh báo tự động",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Có lệnh/phê duyệt chi phí nếu cần; mốc hạn; xe đủ điều kiện tái sử dụng",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "LX",
+   "code": "LX.06",
+   "category": "Lái xe",
+   "name": "Xử lý sự cố phương tiện có kết quả độc lập",
+   "deliverable": "Biên bản sự cố, bước ứng phó, kết quả bàn giao",
+   "complexity": 5,
+   "acceptance": "Ưu tiên an toàn; báo cáo ngay; có chứng từ; tuân thủ lệnh dừng xe",
+   "scale_unit": "Mức độ sự cố có xác nhận",
+   "evidence_guidance": "Biên bản, ảnh, xác nhận cơ sở sửa",
+   "exclusions": "Không thưởng điểm cho việc gây ra sự cố; không tính trùng xử lý thường lệ",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Ưu tiên an toàn; báo cáo ngay; có chứng từ; tuân thủ lệnh dừng xe",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "LX",
+   "code": "LX.07",
+   "category": "Lái xe",
+   "name": "Bàn giao xe hoặc nhận xe theo phân công",
+   "deliverable": "Biên bản bàn giao xe, hiện trạng và giấy tờ",
+   "complexity": 3,
+   "acceptance": "Đủ hạng mục tình trạng, km, nhiên liệu, tài sản, ký nhận",
+   "scale_unit": "Số lần bàn giao thực sự độc lập",
+   "evidence_guidance": "Biên bản hai bên, ảnh",
+   "exclusions": "Không tự lập task cho trao đổi chìa khóa thường lệ",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Đủ hạng mục tình trạng, km, nhiên liệu, tài sản, ký nhận",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "LX",
+   "code": "LX.08",
+   "category": "Lái xe",
+   "name": "Tổng hợp đối chiếu chi phí chuyến đi được giao",
+   "deliverable": "Bảng tổng hợp chi phí và chứng từ hợp lệ",
+   "complexity": 3,
+   "acceptance": "Phân loại khoản chi, đối soát log, bàn giao đúng hạn",
+   "scale_unit": "Số chuyến/biên nhận",
+   "evidence_guidance": "Chứng từ, log, bảng đối chiếu",
+   "exclusions": "Không tính trùng nếu đã bao gồm hoàn toàn trong LX.01",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Phân loại khoản chi, đối soát log, bàn giao đúng hạn",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "LX",
+   "code": "LX.09",
+   "category": "Lái xe",
+   "name": "Kiểm tra định kỳ giấy tờ xe và đề xuất gia hạn",
+   "deliverable": "Danh sách mốc giấy tờ, đề xuất có xác nhận",
+   "complexity": 3,
+   "acceptance": "Không bỏ sót giấy tờ bắt buộc; chuyển đầu mối xử lý",
+   "scale_unit": "Số xe / loại giấy tờ",
+   "evidence_guidance": "Bảng hạn, bản sao giấy tờ",
+   "exclusions": "Cảnh báo hệ thống không tự tính điểm",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Không bỏ sót giấy tờ bắt buộc; chuyển đầu mối xử lý",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  },
+  {
+   "department_code": "LX",
+   "code": "LX.10",
+   "category": "Lái xe",
+   "name": "Phục vụ điều phối đặc biệt theo chỉ đạo được duyệt",
+   "deliverable": "Nhiệm vụ vận chuyển người có phạm vi độc lập",
+   "complexity": 4,
+   "acceptance": "Có mục tiêu, đầu ra, lịch và phê duyệt trước khi ghi điểm",
+   "scale_unit": "Độ phức tạp sau duyệt",
+   "evidence_guidance": "Lệnh điều xe, nhật ký, xác nhận",
+   "exclusions": "Không bao gồm vận chuyển hàng hóa thường xuyên; tránh chồng LX.02",
+   "grade_guide": {
+    "100": "Đủ sản phẩm bàn giao; đạt toàn bộ yêu cầu trọng yếu: Có mục tiêu, đầu ra, lịch và phê duyệt trước khi ghi điểm",
+    "70": "Sản phẩm sử dụng được, có thiếu sót không trọng yếu được ghi nhận",
+    "50": "Chỉ đạt phần sử dụng được độc lập; cần bổ sung hoặc sửa đáng kể",
+    "0": "Không có đầu ra sử dụng được, hoặc không đạt điều kiện an toàn/bắt buộc"
+   },
+   "blocks_full": "Thiếu điều kiện trọng yếu hoặc thiếu minh chứng yêu cầu"
+  }
+ ],
+ "review_64": [
+  {
+   "code": "CSVC.01",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "CSVC.02",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "CT.01",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "CT.02",
+   "clarify": "Phân ranh công việc điều phối xe và nhiệm vụ thực hiện chuyến của tài xế",
+   "risk": "Chồng điểm",
+   "suggestion": "HC điều phối, LX ghi nhận thực hiện chuyến; giữ task ID riêng"
+  },
+  {
+   "code": "HC01.01",
+   "clarify": "Phân ranh giám sát cung ứng thực phẩm với nhiệm vụ Bếp",
+   "risk": "Chồng điểm",
+   "suggestion": "HC chỉ ghi kết quả đặt/điều phối độc lập; Bếp thực hiện bữa ăn"
+  },
+  {
+   "code": "HC01.02",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "HC01.03",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "HC01.04",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "HC02.01",
+   "clarify": "Xác định deliverable quản lý độc lập; tránh tính điểm cho giám sát thường xuyên",
+   "risk": "Khó nghiệm thu",
+   "suggestion": "Chuyển thành báo cáo kiểm tra/điều phối có kỳ, sự kiện và đầu ra"
+  },
+  {
+   "code": "HC02.02",
+   "clarify": "Tránh tính trùng với lễ tân, nếu chỉ phản hồi thông thường",
+   "risk": "Chồng điểm",
+   "suggestion": "Chỉ giao nhiệm vụ điều phối/kiểm tra độc lập có biên bản"
+  },
+  {
+   "code": "HC02.03",
+   "clarify": "Tránh tính trùng với tạp vụ; căn cứ kiểm tra khách quan",
+   "risk": "Chồng điểm",
+   "suggestion": "Xác định phạm vi giám sát/biên bản độc lập"
+  },
+  {
+   "code": "HC02.04",
+   "clarify": "Tách hoạt động giám sát khỏi nhiệm vụ bảo vệ theo ca",
+   "risk": "Chồng điểm",
+   "suggestion": "Chỉ giao đầu ra kiểm tra/quản lý độc lập"
+  },
+  {
+   "code": "HC03.01",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "HC03.02",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "HC03.03",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "HC03.04",
+   "clarify": "Phân ranh tổng hợp chấm công của HC với NS.08",
+   "risk": "Chồng điểm",
+   "suggestion": "Một người đầu mối đối soát chính; phần phối hợp có output riêng"
+  },
+  {
+   "code": "HCNS.01",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "HCNS.02",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "HCNS.03",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "LT.01",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "LT.02",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "LT.03",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "MS01.01",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "MS01.02",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "MS02.01",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "MS03.01",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "NV.01",
+   "clarify": "Mã quá rộng, không đo lường được đầu ra chung",
+   "risk": "Không xác định kết quả",
+   "suggestion": "Chỉ dùng như nhóm đề xuất, duyệt mã đặc thù độc lập trước tính điểm"
+  },
+  {
+   "code": "SK.01",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "SK.02",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "SK.03",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "LET.01",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "LET.02",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "LET.03",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "LET.04",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "LET.05",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "LET.06",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "LET.07",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "LET.08",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "LET.09",
+   "clarify": "Phân ranh lễ tân tiếp nhận đề nghị với Hành chính điều phối xe",
+   "risk": "Chồng điểm",
+   "suggestion": "Lễ tân lập phiếu/yêu cầu hợp lệ; HC phê duyệt và bố trí"
+  },
+  {
+   "code": "TAP.01",
+   "clarify": "Không tự sinh điểm mỗi lượt làm vệ sinh",
+   "risk": "Đếm lặp",
+   "suggestion": "Gom thành nhiệm vụ tuần có khu vực, ca và checklist"
+  },
+  {
+   "code": "TAP.02",
+   "clarify": "Không tự sinh điểm theo mỗi lần kiểm tra",
+   "risk": "Đếm lặp",
+   "suggestion": "Chốt kỳ tuần và tiêu chí vệ sinh mẫu kiểm tra"
+  },
+  {
+   "code": "TAP.03",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "TAP.04",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "TAP.05",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "TAP.06",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "BEP.01",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "BEP.02",
+   "clarify": "Không tính điểm mỗi suất nếu bản chất là 1 ca bếp",
+   "risk": "Đếm lặp",
+   "suggestion": "Gom ca/tuần với lượng suất theo hệ số phê duyệt"
+  },
+  {
+   "code": "BEP.03",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "BEP.04",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "BEP.05",
+   "clarify": "Điều kiện vệ sinh an toàn và lưu mẫu bắt buộc",
+   "risk": "An toàn",
+   "suggestion": "Vi phạm yêu cầu trọng yếu không được chấm 100%"
+  },
+  {
+   "code": "BEP.06",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "BEP.07",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "BEP.08",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "BEP.09",
+   "clarify": "Làm rõ có vị trí phụ bếp và người được giao quyền giám sát",
+   "risk": "Chưa rõ thẩm quyền",
+   "suggestion": "Chỉ áp dụng nếu thực tế có phân công kiểm tra"
+  },
+  {
+   "code": "BAV.01",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "BAV.02",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "BAV.03",
+   "clarify": "Nhật ký phải có xác nhận bàn giao hai phía khi thực hiện được",
+   "risk": "Truy vết",
+   "suggestion": "Tích hợp giao diện bàn giao ca và ngoại lệ"
+  },
+  {
+   "code": "BAV.04",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "BAV.05",
+   "clarify": "Không thưởng điểm sự cố thông thường và không đếm lặp",
+   "risk": "An toàn",
+   "suggestion": "Tách sự cố đặc biệt có đầu ra độc lập và phê duyệt"
+  },
+  {
+   "code": "BAV.06",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "BAV.07",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  },
+  {
+   "code": "BAV.08",
+   "clarify": "Camera và nhật ký cần quyền truy cập, bảo vệ dữ liệu",
+   "risk": "Bảo mật",
+   "suggestion": "Không đính kèm video cá nhân bừa bãi"
+  },
+  {
+   "code": "BAV.09",
+   "clarify": "Yêu cầu PCCC trọng yếu; phân rõ kiểm tra trực quan, không thay chuyên môn",
+   "risk": "An toàn",
+   "suggestion": "Không cho nhân viên tự xác nhận hoàn tất nghiệp vụ ngoài thẩm quyền"
+  },
+  {
+   "code": "BAV.10",
+   "clarify": "Rà soát độ độc lập, tiêu chí nghiệm thu, chu kỳ và chủ thể",
+   "risk": "Cần xác nhận",
+   "suggestion": "Giữ mã nguồn làm tham khảo; chỉ kích hoạt sau duyệt"
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+﻿Requirement_ID,Priority,Requirement,Screen_ID,API_Group,UAT_ID,Source
+FR-001,P0,Đăng nhập/đăng xuất và phiên làm việc,UI-01/UI-18/UI-19/UI-26,/auth/* /admin/users/* /employees/*,UAT-FR-001,01_nghiep_vu/01_BRD_SRS.md
+FR-002,P0,"Admin thêm, sửa, khóa/mở user, kích hoạt và đặt lại mật khẩu",UI-01/UI-18/UI-19/UI-26,/auth/* /admin/users/* /employees/*,UAT-FR-002,01_nghiep_vu/01_BRD_SRS.md
+FR-003,P0,Người dùng tự đổi mật khẩu,UI-01/UI-18/UI-19/UI-26,/auth/* /admin/users/* /employees/*,UAT-FR-003,01_nghiep_vu/01_BRD_SRS.md
+FR-004,P0,"Admin quản lý nhân sự: mã, họ tên, ngày sinh, điện thoại, email, chức danh, bộ phận, tình trạng",UI-01/UI-18/UI-19/UI-26,/auth/* /admin/users/* /employees/*,UAT-FR-004,01_nghiep_vu/01_BRD_SRS.md
+FR-005,P0,"Quản lý 5 bộ phận, vị trí (Bếp chính/Phụ bếp)",UI-01/UI-18/UI-19/UI-26,/auth/* /admin/users/* /employees/*,UAT-FR-005,01_nghiep_vu/01_BRD_SRS.md
+FR-006,P0,Gắn vai trò và phân quyền theo nhiều bộ phận,UI-01/UI-18/UI-19/UI-26,/auth/* /admin/users/* /employees/*,UAT-FR-006,01_nghiep_vu/01_BRD_SRS.md
+FR-007,P0,Mọi API kiểm tra quyền ở server,UI-01/UI-18/UI-19/UI-26,/auth/* /admin/users/* /employees/*,UAT-FR-007,01_nghiep_vu/01_BRD_SRS.md
+FR-008,P1,"Tìm kiếm, lọc, nhập/xuất hồ sơ nhân sự",UI-01/UI-18/UI-19/UI-26,/auth/* /admin/users/* /employees/*,UAT-FR-008,01_nghiep_vu/01_BRD_SRS.md
+FR-009,P1,Nhật ký thao tác tài khoản/cấp quyền,UI-01/UI-18/UI-19/UI-26,/auth/* /admin/users/* /employees/*,UAT-FR-009,01_nghiep_vu/01_BRD_SRS.md
+FR-010,P0,Quản lý danh mục 64 mã theo 5 nhóm/12 nhóm con nếu có,UI-20/UI-21/UI-22/UI-23,/catalog/* /kpi/policies/* /kpi/targets/*,UAT-FR-010,01_nghiep_vu/01_BRD_SRS.md
+FR-011,P0,"Thêm, sửa, ngừng sử dụng công việc; không xóa cứng mã đã dùng",UI-20/UI-21/UI-22/UI-23,/catalog/* /kpi/policies/* /kpi/targets/*,UAT-FR-011,01_nghiep_vu/01_BRD_SRS.md
+FR-012,P0,"Chỉnh độ phức tạp 1–5, điểm quy đổi, hệ số quy mô",UI-20/UI-21/UI-22/UI-23,/catalog/* /kpi/policies/* /kpi/targets/*,UAT-FR-012,01_nghiep_vu/01_BRD_SRS.md
+FR-013,P0,Phê duyệt phiên bản danh mục trước khi dùng chấm chính thức,UI-20/UI-21/UI-22/UI-23,/catalog/* /kpi/policies/* /kpi/targets/*,UAT-FR-013,01_nghiep_vu/01_BRD_SRS.md
+FR-014,P0,Định nghĩa mức KPI tối thiểu mặc định theo bộ phận/vị trí (có thể trống),UI-20/UI-21/UI-22/UI-23,/catalog/* /kpi/policies/* /kpi/targets/*,UAT-FR-014,01_nghiep_vu/01_BRD_SRS.md
+FR-015,P0,Ghi đè mục tiêu theo từng nhân viên/kỳ tháng và phê duyệt,UI-20/UI-21/UI-22/UI-23,/catalog/* /kpi/policies/* /kpi/targets/*,UAT-FR-015,01_nghiep_vu/01_BRD_SRS.md
+FR-016,P0,Chỉnh ngưỡng ABC theo phiên bản có ngày hiệu lực,UI-20/UI-21/UI-22/UI-23,/catalog/* /kpi/policies/* /kpi/targets/*,UAT-FR-016,01_nghiep_vu/01_BRD_SRS.md
+FR-017,P0,Kiểm tra tính liên tục/không chồng lấn khoảng điểm,UI-20/UI-21/UI-22/UI-23,/catalog/* /kpi/policies/* /kpi/targets/*,UAT-FR-017,01_nghiep_vu/01_BRD_SRS.md
+FR-018,P0,"Cấu hình nghiệm thu 0/50/70/100 và hệ số quy mô 1/1,5/2",UI-20/UI-21/UI-22/UI-23,/catalog/* /kpi/policies/* /kpi/targets/*,UAT-FR-018,01_nghiep_vu/01_BRD_SRS.md
+FR-019,P1,"Xem lịch sử các phiên bản, so sánh cấu hình",UI-20/UI-21/UI-22/UI-23,/catalog/* /kpi/policies/* /kpi/targets/*,UAT-FR-019,01_nghiep_vu/01_BRD_SRS.md
+FR-020,P1,"Import bổ sung từ Excel chuẩn hóa, mapping cột và báo lỗi",UI-20/UI-21/UI-22/UI-23,/catalog/* /kpi/policies/* /kpi/targets/*,UAT-FR-020,01_nghiep_vu/01_BRD_SRS.md
+FR-021,P0,Phụ trách bộ phận tạo kế hoạch tuần ISO (thứ Hai–Chủ nhật),UI-07/UI-08/UI-09/UI-03,/work-plans/* /tasks/* /me/tasks,UAT-FR-021,01_nghiep_vu/01_BRD_SRS.md
+FR-022,P0,Chọn việc từ danh mục đúng bộ phận và có hiệu lực,UI-07/UI-08/UI-09/UI-03,/work-plans/* /tasks/* /me/tasks,UAT-FR-022,01_nghiep_vu/01_BRD_SRS.md
+FR-023,P0,"Nhập mô tả, kết quả, tiêu chí, kỳ ghi nhận, ngày đến hạn, số đơn vị và quy mô",UI-07/UI-08/UI-09/UI-03,/work-plans/* /tasks/* /me/tasks,UAT-FR-023,01_nghiep_vu/01_BRD_SRS.md
+FR-024,P0,"Phân công 1 hoặc nhiều nhân viên, điểm chia công bằng",UI-07/UI-08/UI-09/UI-03,/work-plans/* /tasks/* /me/tasks,UAT-FR-024,01_nghiep_vu/01_BRD_SRS.md
+FR-025,P0,"Tạo việc định kỳ từ mẫu tuần/ca, kiểm soát trùng",UI-07/UI-08/UI-09/UI-03,/work-plans/* /tasks/* /me/tasks,UAT-FR-025,01_nghiep_vu/01_BRD_SRS.md
+FR-026,P0,Nhân viên xem danh sách việc cá nhân theo tuần/tháng,UI-07/UI-08/UI-09/UI-03,/work-plans/* /tasks/* /me/tasks,UAT-FR-026,01_nghiep_vu/01_BRD_SRS.md
+FR-027,P0,Cập nhật tiến độ và trạng thái có quy tắc,UI-07/UI-08/UI-09/UI-03,/work-plans/* /tasks/* /me/tasks,UAT-FR-027,01_nghiep_vu/01_BRD_SRS.md
+FR-028,P0,"Theo dõi việc quá hạn, chờ xử lý, tạm dừng",UI-07/UI-08/UI-09/UI-03,/work-plans/* /tasks/* /me/tasks,UAT-FR-028,01_nghiep_vu/01_BRD_SRS.md
+FR-029,P1,"Sao chép kế hoạch từ tuần trước, chỉnh trước khi giao",UI-07/UI-08/UI-09/UI-03,/work-plans/* /tasks/* /me/tasks,UAT-FR-029,01_nghiep_vu/01_BRD_SRS.md
+FR-030,P1,Giao việc đột xuất ngoài kế hoạch với lý do,UI-07/UI-08/UI-09/UI-03,/work-plans/* /tasks/* /me/tasks,UAT-FR-030,01_nghiep_vu/01_BRD_SRS.md
+FR-031,P0,"Upload minh chứng (tùy việc), ghi nhận nộp kết quả",UI-04/UI-10/UI-11/UI-06/UI-15/UI-16,/reviews/* /appeals/* /exceptions/* /evidence/*,UAT-FR-031,01_nghiep_vu/01_BRD_SRS.md
+FR-032,P0,Nhân viên đề nghị hoàn thành từng nhiệm vụ,UI-04/UI-10/UI-11/UI-06/UI-15/UI-16,/reviews/* /appeals/* /exceptions/* /evidence/*,UAT-FR-032,01_nghiep_vu/01_BRD_SRS.md
+FR-033,P0,Phụ trách nghiệm thu 0/50/70/100 + nhận xét,UI-04/UI-10/UI-11/UI-06/UI-15/UI-16,/reviews/* /appeals/* /exceptions/* /evidence/*,UAT-FR-033,01_nghiep_vu/01_BRD_SRS.md
+FR-034,P0,Từ chối/yêu cầu bổ sung với lý do,UI-04/UI-10/UI-11/UI-06/UI-15/UI-16,/reviews/* /appeals/* /exceptions/* /evidence/*,UAT-FR-034,01_nghiep_vu/01_BRD_SRS.md
+FR-035,P0,Nhân viên khiếu nại điểm nhiệm vụ hoặc điểm KPI tháng,UI-04/UI-10/UI-11/UI-06/UI-15/UI-16,/reviews/* /appeals/* /exceptions/* /evidence/*,UAT-FR-035,01_nghiep_vu/01_BRD_SRS.md
+FR-036,P0,Phụ trách phản hồi/giải trình; lãnh đạo quyết định trường hợp tranh chấp,UI-04/UI-10/UI-11/UI-06/UI-15/UI-16,/reviews/* /appeals/* /exceptions/* /evidence/*,UAT-FR-036,01_nghiep_vu/01_BRD_SRS.md
+FR-037,P0,"Ngoại lệ: thiếu việc khách quan, nghỉ hợp lệ, lỗi hệ thống, đổi lịch, v.v.",UI-04/UI-10/UI-11/UI-06/UI-15/UI-16,/reviews/* /appeals/* /exceptions/* /evidence/*,UAT-FR-037,01_nghiep_vu/01_BRD_SRS.md
+FR-038,P1,"Nhận xét, checklist, nhật ký tiến độ và lịch sử bằng chứng",UI-04/UI-10/UI-11/UI-06/UI-15/UI-16,/reviews/* /appeals/* /exceptions/* /evidence/*,UAT-FR-038,01_nghiep_vu/01_BRD_SRS.md
+FR-039,P0,Tính điểm từng lượt theo D×2×U×Q×share×R,UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-039,01_nghiep_vu/01_BRD_SRS.md
+FR-040,P0,Cộng điểm theo người và kỳ tháng được chốt,UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-040,01_nghiep_vu/01_BRD_SRS.md
+FR-041,P0,Tính KPI tháng theo mục tiêu T được duyệt + điều chỉnh,UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-041,01_nghiep_vu/01_BRD_SRS.md
+FR-042,P0,Tính loại ABC theo phiên bản ngưỡng có hiệu lực trong kỳ,UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-042,01_nghiep_vu/01_BRD_SRS.md
+FR-043,P0,Phụ trách bộ phận lập và gửi bảng tổng hợp KPI tháng,UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-043,01_nghiep_vu/01_BRD_SRS.md
+FR-044,P0,"Lãnh đạo duyệt, yêu cầu sửa, khóa kết quả tháng",UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-044,01_nghiep_vu/01_BRD_SRS.md
+FR-045,P0,"Xuất PDF in, Excel và CSV gửi Kế toán chỉ sau phê duyệt",UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-045,01_nghiep_vu/01_BRD_SRS.md
+FR-046,P0,"Dashboard cá nhân, phòng ban, toàn công ty tùy quyền",UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-046,01_nghiep_vu/01_BRD_SRS.md
+FR-047,P0,"Lưu lịch sử công việc/điểm, lọc tuần/tháng/năm",UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-047,01_nghiep_vu/01_BRD_SRS.md
+FR-048,P0,Cấm phát hành khi thiếu mục tiêu/ngoại lệ/khiếu nại hoặc chưa nghiệm thu theo kỳ,UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-048,01_nghiep_vu/01_BRD_SRS.md
+FR-049,P1,"Thông báo nhận việc, gần hạn, cần duyệt, kết quả, khiếu nại",UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-049,01_nghiep_vu/01_BRD_SRS.md
+FR-050,P1,"Export báo cáo theo phòng, so sánh nhóm vị trí, lịch sử KPI",UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-050,01_nghiep_vu/01_BRD_SRS.md
+FR-051,P1,Nhật ký thay đổi có bản trước/bản sau,UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-051,01_nghiep_vu/01_BRD_SRS.md
+FR-052,P1,Sao lưu/khôi phục và kiểm tra trạng thái hệ thống,UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-052,01_nghiep_vu/01_BRD_SRS.md
+FR-053,P1,Hủy/kết thúc nhiệm vụ hoặc khóa tài khoản không xóa lịch sử,UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-053,01_nghiep_vu/01_BRD_SRS.md
+FR-054,P1,Tính KPI tháng thử riêng với bản chính thức,UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-054,01_nghiep_vu/01_BRD_SRS.md
+FR-055,P2,Nâng cấp tích hợp email/SSO hoặc hệ thống kế toán,UI-02/UI-12/UI-13/UI-14/UI-24/UI-25,/monthly/* /dashboard/* /audit-events,UAT-FR-055,01_nghiep_vu/01_BRD_SRS.md

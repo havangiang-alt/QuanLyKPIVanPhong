@@ -1,0 +1,97 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+  color-scheme: light;
+  --radius: 0.5rem;
+  --background: #f4f8fa;
+  --foreground: #13212a;
+  --card: #ffffff;
+  --card-foreground: #13212a;
+  --popover: #ffffff;
+  --popover-foreground: #13212a;
+  --primary: #0078a4;
+  /* Tông Xanh Cerulean (#007BA7), làm đậm nhẹ để chữ đạt độ tương phản 4,5:1 */
+  --primary-foreground: #ffffff;
+  --secondary: #e7f0f4;
+  --secondary-foreground: #183040;
+  --muted: #edf3f6;
+  --muted-foreground: #52646d;
+  --accent: #e1f1f8;
+  --accent-foreground: #005a7a;
+  --destructive: #b3261e;
+  --border: #d6e2e8;
+  --input: #b8cbd4;
+  --ring: #2a9fd0;
+  --sidebar: #0a3a52;
+  --sidebar-foreground: #d3e8f1;
+  --sidebar-active: #0f5577;
+  --tone-neutral-bg: #eceff0;
+  --tone-neutral-fg: #43504f;
+  --tone-info-bg: #e2ecfb;
+  --tone-info-fg: #1c4f96;
+  --tone-wait-bg: #fdf0d3;
+  --tone-wait-fg: #7a4a00;
+  --tone-good-bg: #dff3e2;
+  --tone-good-fg: #17632a;
+  --tone-bad-bg: #fbe4e2;
+  --tone-bad-fg: #98211a;
+  --tone-lock-bg: #e6e3f5;
+  --tone-lock-fg: #463a86;
+  /* Biểu đồ: xem dataviz palette đã kiểm chứng */
+  --viz-1: #257de0;
+  --viz-track: #cce3fd;
+  --viz-grid: #e7e7e7;
+  --viz-axis: #c2c2c2;
+  --viz-ink: #666666;
+}
+
+@theme inline {
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground font-sans text-sm antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  button:not(:disabled), [role="button"]:not(:disabled), select:not(:disabled), summary { cursor: pointer; }
+}
+
+@layer components {
+  .tone-neutral { background: var(--tone-neutral-bg); color: var(--tone-neutral-fg); }
+  .tone-info { background: var(--tone-info-bg); color: var(--tone-info-fg); }
+  .tone-wait { background: var(--tone-wait-bg); color: var(--tone-wait-fg); }
+  .tone-good { background: var(--tone-good-bg); color: var(--tone-good-fg); }
+  .tone-bad { background: var(--tone-bad-bg); color: var(--tone-bad-fg); }
+  .tone-lock { background: var(--tone-lock-bg); color: var(--tone-lock-fg); }
+  .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

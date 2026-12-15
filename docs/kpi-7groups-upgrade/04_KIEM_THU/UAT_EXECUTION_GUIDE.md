@@ -1,0 +1,2 @@
+# Cách chạy UAT
+`UAT_CASES_50.csv` có 50 kịch bản, mặc định NOT_RUN. Chỉ chuyển PASS khi đã thao tác/test thật trên repo + DB staging và lưu log/screenshot/ID bản ghi. P0 phải 100% PASS để mở pilot; P1 chưa xử lý cần blocker decision rõ, không tự coi đã đạt. Chạy `python -m pytest 04_KIEM_THU/test_reference_calculator.py` từ thư mục này như oracle độc lập, KHÔNG thay thế integration test repo. Dữ liệu thật test phải ẩn danh. Từng requirement FR trong backlog phải có ít nhất 1 test mapping.

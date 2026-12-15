@@ -1,0 +1,64 @@
+﻿Story_ID,Epic,Priority,Title,Acceptance_Criteria,Depends_On,Test_ID,Status
+BASE-01,INFRA,P0,Khởi tạo Next.js + PostgreSQL + docker compose,Build app và database chạy qua compose,,UAT-INF-01,NOT_STARTED
+BASE-02,INFRA,P0,Migration schema PostgreSQL + seed idempotent,"Seed chính xác 5 bộ phận/64 mã/21 hồ sơ, 38 draft",BASE-01,UAT-INF-02,NOT_STARTED
+BASE-03,SECURITY,P0,RBAC backend và audit trail,"Không có IDOR, mọi thay đổi nhạy cảm ghi audit",BASE-02,UAT-SEC-01,NOT_STARTED
+BASE-04,INFRA,P0,Reference calculator + unit tests,So sánh tính điểm với Decimal reference; CI pass,BASE-01,UAT-KPI-01,NOT_STARTED
+BASE-05,INFRA,P1,"Logging, monitoring, backup, restore",Test restore trên máy thử và sao lưu file,BASE-02,UAT-OPS-01,NOT_STARTED
+BASE-06,DELIVERY,P0,Tạo báo cáo PDF/XLSX/CSV từ snapshot LOCKED,Không export bản nháp như báo cáo kế toán,ST-FR-044,UAT-REP-03,NOT_STARTED
+BASE-07,SECURITY,P1,Chạy security audit/session/csrf/upload,"Không lộ tệp khi đổi ID, không bypass login",BASE-03,UAT-SEC-02,NOT_STARTED
+BASE-08,DELIVERY,P1,"README triển khai, e2e, sao lưu","Tài liệu có lệnh cài đặt, test, vận hành",BASE-05,UAT-OPS-02,NOT_STARTED
+ST-FR-001,AUTH/HR,P0,Đăng nhập/đăng xuất và phiên làm việc,Session bảo mật; người chưa xác thực không gọi được API riêng tư,BASE-01,UAT-FR-001,NOT_STARTED
+ST-FR-002,AUTH/HR,P0,"Admin thêm, sửa, khóa/mở user, kích hoạt và đặt lại mật khẩu",Không mất lịch sử điểm khi vô hiệu user; email trùng bị chặn,BASE-02,UAT-FR-002,NOT_STARTED
+ST-FR-003,AUTH/HR,P0,Người dùng tự đổi mật khẩu,Yêu cầu mật khẩu hiện tại; vô hiệu session khác sau đổi,BASE-02,UAT-FR-003,NOT_STARTED
+ST-FR-004,AUTH/HR,P0,"Admin quản lý nhân sự: mã, họ tên, ngày sinh, điện thoại, email, chức danh, bộ phận, tình trạng",DOB/Email được để trống nếu nguồn thiếu; có validation,BASE-02,UAT-FR-004,NOT_STARTED
+ST-FR-005,AUTH/HR,P0,"Quản lý 5 bộ phận, vị trí (Bếp chính/Phụ bếp)",Seed 5 bộ phận; phân biệt vị trí nhà bếp,BASE-01,UAT-FR-005,NOT_STARTED
+ST-FR-006,AUTH/HR,P0,Gắn vai trò và phân quyền theo nhiều bộ phận,Manager LT không truy cập danh sách việc/nhân viên BV,BASE-02,UAT-FR-006,NOT_STARTED
+ST-FR-007,AUTH/HR,P0,Mọi API kiểm tra quyền ở server,Nhân viên không đọc được KPI/file của người khác bằng ID tự sửa,BASE-02,UAT-FR-007,NOT_STARTED
+ST-FR-008,AUTH/HR,P1,"Tìm kiếm, lọc, nhập/xuất hồ sơ nhân sự",Import có preview và kiểm tra trùng mã/định dạng,BASE-02,UAT-FR-008,NOT_STARTED
+ST-FR-009,AUTH/HR,P1,Nhật ký thao tác tài khoản/cấp quyền,"Ghi ai, lúc nào, thay đổi gì, IP/user-agent khi cần",BASE-02,UAT-FR-009,NOT_STARTED
+ST-FR-010,CATALOG/POLICY,P0,Quản lý danh mục 64 mã theo 5 nhóm/12 nhóm con nếu có,Import đủ và giữ nguyên các cột Excel nguồn,BASE-02,UAT-FR-010,NOT_STARTED
+ST-FR-011,CATALOG/POLICY,P0,"Thêm, sửa, ngừng sử dụng công việc; không xóa cứng mã đã dùng",Có bản mới khi thay đổi tên/độ khó/đơn vị/tiêu chí,BASE-02,UAT-FR-011,NOT_STARTED
+ST-FR-012,CATALOG/POLICY,P0,"Chỉnh độ phức tạp 1–5, điểm quy đổi, hệ số quy mô",Điểm chuẩn = D×2 mặc định; gắn phiên bản,BASE-02,UAT-FR-012,NOT_STARTED
+ST-FR-013,CATALOG/POLICY,P0,Phê duyệt phiên bản danh mục trước khi dùng chấm chính thức,"38 mã trạng thái DRAFT; chỉ duyệt mới enable, có log",BASE-02,UAT-FR-013,NOT_STARTED
+ST-FR-014,CATALOG/POLICY,P0,Định nghĩa mức KPI tối thiểu mặc định theo bộ phận/vị trí (có thể trống),"Cho phép cài mặc định, nhưng KHÔNG giả định số nếu chưa nhập",BASE-02,UAT-FR-014,NOT_STARTED
+ST-FR-015,CATALOG/POLICY,P0,Ghi đè mục tiêu theo từng nhân viên/kỳ tháng và phê duyệt,Giá trị ưu tiên: override người-tháng > mặc định vị trí > bộ phận; phê duyệt snapshot,BASE-02,UAT-FR-015,NOT_STARTED
+ST-FR-016,CATALOG/POLICY,P0,Chỉnh ngưỡng ABC theo phiên bản có ngày hiệu lực,"Cho phép A>=90, B>=80 như ví dụ; mặc định quy chế nguồn A>=95",BASE-02,UAT-FR-016,NOT_STARTED
+ST-FR-017,CATALOG/POLICY,P0,Kiểm tra tính liên tục/không chồng lấn khoảng điểm,Tại ranh giới 90 phải thuộc đúng 1 loại; >100 thuộc A nếu mở trên,BASE-02,UAT-FR-017,NOT_STARTED
+ST-FR-018,CATALOG/POLICY,P0,"Cấu hình nghiệm thu 0/50/70/100 và hệ số quy mô 1/1,5/2",Khóa theo chính sách đang hiệu lực; thay đổi cần phiên bản duyệt,BASE-02,UAT-FR-018,NOT_STARTED
+ST-FR-019,CATALOG/POLICY,P1,"Xem lịch sử các phiên bản, so sánh cấu hình",Nhiệm vụ đã tạo không thay điểm ngược thời gian,BASE-02,UAT-FR-019,NOT_STARTED
+ST-FR-020,CATALOG/POLICY,P1,"Import bổ sung từ Excel chuẩn hóa, mapping cột và báo lỗi",Không nhân đôi các mã; idempotent,BASE-02,UAT-FR-020,NOT_STARTED
+ST-FR-021,WEEKLY_TASK,P0,Phụ trách bộ phận tạo kế hoạch tuần ISO (thứ Hai–Chủ nhật),"Bộ phận, tuần, phân công theo nhân viên; lọc tháng",BASE-02,UAT-FR-021,NOT_STARTED
+ST-FR-022,WEEKLY_TASK,P0,Chọn việc từ danh mục đúng bộ phận và có hiệu lực,Không giao mã draft vào kế hoạch KPI chính thức,BASE-02,UAT-FR-022,NOT_STARTED
+ST-FR-023,WEEKLY_TASK,P0,"Nhập mô tả, kết quả, tiêu chí, kỳ ghi nhận, ngày đến hạn, số đơn vị và quy mô",Tính preview điểm giao ngay; yêu cầu không hợp lệ bị chặn,BASE-02,UAT-FR-023,NOT_STARTED
+ST-FR-024,WEEKLY_TASK,P0,"Phân công 1 hoặc nhiều nhân viên, điểm chia công bằng",Điểm gói chung phân bổ không vượt 100%; mặc định chia đều,BASE-02,UAT-FR-024,NOT_STARTED
+ST-FR-025,WEEKLY_TASK,P0,"Tạo việc định kỳ từ mẫu tuần/ca, kiểm soát trùng",Không sinh trùng cùng người/mã/ca/khu vực/tuần,BASE-02,UAT-FR-025,NOT_STARTED
+ST-FR-026,WEEKLY_TASK,P0,Nhân viên xem danh sách việc cá nhân theo tuần/tháng,"Chỉ hiện việc mình, có lọc trạng thái/hạn",BASE-02,UAT-FR-026,NOT_STARTED
+ST-FR-027,WEEKLY_TASK,P0,Cập nhật tiến độ và trạng thái có quy tắc,Không cho chuyển vô điều kiện từ hủy sang đã nghiệm thu,BASE-02,UAT-FR-027,NOT_STARTED
+ST-FR-028,WEEKLY_TASK,P0,"Theo dõi việc quá hạn, chờ xử lý, tạm dừng",Có người chịu trách nhiệm; lịch sử đổi hạn,BASE-02,UAT-FR-028,NOT_STARTED
+ST-FR-029,WEEKLY_TASK,P1,"Sao chép kế hoạch từ tuần trước, chỉnh trước khi giao",Không chép cả kết quả nghiệm thu hoặc chứng cứ cũ,BASE-02,UAT-FR-029,NOT_STARTED
+ST-FR-030,WEEKLY_TASK,P1,Giao việc đột xuất ngoài kế hoạch với lý do,Phụ trách duyệt; phân biệt phát sinh và thường xuyên,BASE-02,UAT-FR-030,NOT_STARTED
+ST-FR-031,REVIEW/APPEAL,P0,"Upload minh chứng (tùy việc), ghi nhận nộp kết quả","Tệp kiểm tra loại/dung lượng/quyền, không public URL",BASE-02,UAT-FR-031,NOT_STARTED
+ST-FR-032,REVIEW/APPEAL,P0,Nhân viên đề nghị hoàn thành từng nhiệm vụ,"Khóa phiên bản kết quả nộp, chuyển chờ nghiệm thu",BASE-02,UAT-FR-032,NOT_STARTED
+ST-FR-033,REVIEW/APPEAL,P0,Phụ trách nghiệm thu 0/50/70/100 + nhận xét,Chỉ khi phê duyệt mới cộng điểm đạt; người duyệt và timestamp,BASE-02,UAT-FR-033,NOT_STARTED
+ST-FR-034,REVIEW/APPEAL,P0,Từ chối/yêu cầu bổ sung với lý do,Trả lại đang thực hiện hoặc trạng thái chờ xử lý theo luồng,BASE-02,UAT-FR-034,NOT_STARTED
+ST-FR-035,REVIEW/APPEAL,P0,Nhân viên khiếu nại điểm nhiệm vụ hoặc điểm KPI tháng,Có hạn tiếp nhận cấu hình; tạo mã khiếu nại và dấu vết,BASE-02,UAT-FR-035,NOT_STARTED
+ST-FR-036,REVIEW/APPEAL,P0,Phụ trách phản hồi/giải trình; lãnh đạo quyết định trường hợp tranh chấp,"Chỉ sửa điểm bằng quyết định có lý do, log và quyền",BASE-02,UAT-FR-036,NOT_STARTED
+ST-FR-037,REVIEW/APPEAL,P0,"Ngoại lệ: thiếu việc khách quan, nghỉ hợp lệ, lỗi hệ thống, đổi lịch, v.v.",Không tự loại C khi có ngoại lệ mở; lãnh đạo duyệt cách xử lý,BASE-02,UAT-FR-037,NOT_STARTED
+ST-FR-038,REVIEW/APPEAL,P1,"Nhận xét, checklist, nhật ký tiến độ và lịch sử bằng chứng","Hiển thị timeline theo thời gian, phân quyền",BASE-02,UAT-FR-038,NOT_STARTED
+ST-FR-039,MONTHLY/REPORT,P0,Tính điểm từng lượt theo D×2×U×Q×share×R,"Tính Decimal, đối chiếu kết quả reference calculator",BASE-02,UAT-FR-039,NOT_STARTED
+ST-FR-040,MONTHLY/REPORT,P0,Cộng điểm theo người và kỳ tháng được chốt,Một gói có hai người không nhân đôi điểm toàn gói,BASE-02,UAT-FR-040,NOT_STARTED
+ST-FR-041,MONTHLY/REPORT,P0,Tính KPI tháng theo mục tiêu T được duyệt + điều chỉnh,Không chia T=0; giới hạn bonus +10/penalty −15,BASE-02,UAT-FR-041,NOT_STARTED
+ST-FR-042,MONTHLY/REPORT,P0,Tính loại ABC theo phiên bản ngưỡng có hiệu lực trong kỳ,Đổi ngưỡng kỳ mới không đổi kết quả kỳ khóa,BASE-02,UAT-FR-042,NOT_STARTED
+ST-FR-043,MONTHLY/REPORT,P0,Phụ trách bộ phận lập và gửi bảng tổng hợp KPI tháng,"Danh sách nhân viên, điểm giao, đạt, T, KPI, loại, ngoại lệ",BASE-02,UAT-FR-043,NOT_STARTED
+ST-FR-044,MONTHLY/REPORT,P0,"Lãnh đạo duyệt, yêu cầu sửa, khóa kết quả tháng",Kỳ khóa không bị sửa thông thường; có mã phiên bản báo cáo,BASE-02,UAT-FR-044,NOT_STARTED
+ST-FR-045,MONTHLY/REPORT,P0,"Xuất PDF in, Excel và CSV gửi Kế toán chỉ sau phê duyệt","Báo cáo có kỳ, mã phát hành, người duyệt, ngày duyệt",BASE-02,UAT-FR-045,NOT_STARTED
+ST-FR-046,MONTHLY/REPORT,P0,"Dashboard cá nhân, phòng ban, toàn công ty tùy quyền","Thống kê tiến độ, chờ nghiệm thu, quá hạn, KPI sơ bộ/chính thức",BASE-02,UAT-FR-046,NOT_STARTED
+ST-FR-047,MONTHLY/REPORT,P0,"Lưu lịch sử công việc/điểm, lọc tuần/tháng/năm",Đối chiếu được dữ liệu với snapshot kỳ,BASE-02,UAT-FR-047,NOT_STARTED
+ST-FR-048,MONTHLY/REPORT,P0,Cấm phát hành khi thiếu mục tiêu/ngoại lệ/khiếu nại hoặc chưa nghiệm thu theo kỳ,Hiển thị checklist blocking reasons,BASE-02,UAT-FR-048,NOT_STARTED
+ST-FR-049,MONTHLY/REPORT,P1,"Thông báo nhận việc, gần hạn, cần duyệt, kết quả, khiếu nại","Có thông báo trong ứng dụng, tránh lộ thông tin người khác",BASE-02,UAT-FR-049,NOT_STARTED
+ST-FR-050,MONTHLY/REPORT,P1,"Export báo cáo theo phòng, so sánh nhóm vị trí, lịch sử KPI",Không so sánh điểm thô giữa vị trí khác nhau như kết luận chất lượng,BASE-02,UAT-FR-050,NOT_STARTED
+ST-FR-051,MONTHLY/REPORT,P1,Nhật ký thay đổi có bản trước/bản sau,"Kiểm tra ai sửa điểm, ngưỡng, mục tiêu, deadline",BASE-02,UAT-FR-051,NOT_STARTED
+ST-FR-052,MONTHLY/REPORT,P1,Sao lưu/khôi phục và kiểm tra trạng thái hệ thống,Có hướng dẫn và kiểm thử phục hồi,BASE-02,UAT-FR-052,NOT_STARTED
+ST-FR-053,MONTHLY/REPORT,P1,Hủy/kết thúc nhiệm vụ hoặc khóa tài khoản không xóa lịch sử,Lưu lý do và người có quyền thao tác,BASE-02,UAT-FR-053,NOT_STARTED
+ST-FR-054,MONTHLY/REPORT,P1,Tính KPI tháng thử riêng với bản chính thức,Bản nháp có nhãn; báo cáo payroll chỉ cho kỳ khóa,BASE-02,UAT-FR-054,NOT_STARTED
+ST-FR-055,MONTHLY/REPORT,P2,Nâng cấp tích hợp email/SSO hoặc hệ thống kế toán,Chỉ thêm khi có API/phê duyệt riêng,BASE-02,UAT-FR-055,NOT_STARTED

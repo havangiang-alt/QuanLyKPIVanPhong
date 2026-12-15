@@ -1,0 +1,90 @@
+﻿Test_ID,Requirement_ID,Priority,Role,Precondition,Action,Expected,Type,Status
+UAT-FR-001,FR-001,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Đăng nhập/đăng xuất và phiên làm việc,Session bảo mật; người chưa xác thực không gọi được API riêng tư,FUNCTIONAL,NOT_RUN
+UAT-FR-002,FR-002,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Admin thêm, sửa, khóa/mở user, kích hoạt và đặt lại mật khẩu",Không mất lịch sử điểm khi vô hiệu user; email trùng bị chặn,FUNCTIONAL,NOT_RUN
+UAT-FR-003,FR-003,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Người dùng tự đổi mật khẩu,Yêu cầu mật khẩu hiện tại; vô hiệu session khác sau đổi,FUNCTIONAL,NOT_RUN
+UAT-FR-004,FR-004,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Admin quản lý nhân sự: mã, họ tên, ngày sinh, điện thoại, email, chức danh, bộ phận, tình trạng",DOB/Email được để trống nếu nguồn thiếu; có validation,FUNCTIONAL,NOT_RUN
+UAT-FR-005,FR-005,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Quản lý 5 bộ phận, vị trí (Bếp chính/Phụ bếp)",Seed 5 bộ phận; phân biệt vị trí nhà bếp,FUNCTIONAL,NOT_RUN
+UAT-FR-006,FR-006,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Gắn vai trò và phân quyền theo nhiều bộ phận,Manager LT không truy cập danh sách việc/nhân viên BV,FUNCTIONAL,NOT_RUN
+UAT-FR-007,FR-007,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Mọi API kiểm tra quyền ở server,Nhân viên không đọc được KPI/file của người khác bằng ID tự sửa,FUNCTIONAL,NOT_RUN
+UAT-FR-008,FR-008,P1,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Tìm kiếm, lọc, nhập/xuất hồ sơ nhân sự",Import có preview và kiểm tra trùng mã/định dạng,FUNCTIONAL,NOT_RUN
+UAT-FR-009,FR-009,P1,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Nhật ký thao tác tài khoản/cấp quyền,"Ghi ai, lúc nào, thay đổi gì, IP/user-agent khi cần",FUNCTIONAL,NOT_RUN
+UAT-FR-010,FR-010,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Quản lý danh mục 64 mã theo 5 nhóm/12 nhóm con nếu có,Import đủ và giữ nguyên các cột Excel nguồn,FUNCTIONAL,NOT_RUN
+UAT-FR-011,FR-011,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Thêm, sửa, ngừng sử dụng công việc; không xóa cứng mã đã dùng",Có bản mới khi thay đổi tên/độ khó/đơn vị/tiêu chí,FUNCTIONAL,NOT_RUN
+UAT-FR-012,FR-012,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Chỉnh độ phức tạp 1–5, điểm quy đổi, hệ số quy mô",Điểm chuẩn = D×2 mặc định; gắn phiên bản,FUNCTIONAL,NOT_RUN
+UAT-FR-013,FR-013,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Phê duyệt phiên bản danh mục trước khi dùng chấm chính thức,"38 mã trạng thái DRAFT; chỉ duyệt mới enable, có log",FUNCTIONAL,NOT_RUN
+UAT-FR-014,FR-014,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Định nghĩa mức KPI tối thiểu mặc định theo bộ phận/vị trí (có thể trống),"Cho phép cài mặc định, nhưng KHÔNG giả định số nếu chưa nhập",FUNCTIONAL,NOT_RUN
+UAT-FR-015,FR-015,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Ghi đè mục tiêu theo từng nhân viên/kỳ tháng và phê duyệt,Giá trị ưu tiên: override người-tháng > mặc định vị trí > bộ phận; phê duyệt snapshot,FUNCTIONAL,NOT_RUN
+UAT-FR-016,FR-016,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Chỉnh ngưỡng ABC theo phiên bản có ngày hiệu lực,"Cho phép A>=90, B>=80 như ví dụ; mặc định quy chế nguồn A>=95",FUNCTIONAL,NOT_RUN
+UAT-FR-017,FR-017,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Kiểm tra tính liên tục/không chồng lấn khoảng điểm,Tại ranh giới 90 phải thuộc đúng 1 loại; >100 thuộc A nếu mở trên,FUNCTIONAL,NOT_RUN
+UAT-FR-018,FR-018,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Cấu hình nghiệm thu 0/50/70/100 và hệ số quy mô 1/1,5/2",Khóa theo chính sách đang hiệu lực; thay đổi cần phiên bản duyệt,FUNCTIONAL,NOT_RUN
+UAT-FR-019,FR-019,P1,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Xem lịch sử các phiên bản, so sánh cấu hình",Nhiệm vụ đã tạo không thay điểm ngược thời gian,FUNCTIONAL,NOT_RUN
+UAT-FR-020,FR-020,P1,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Import bổ sung từ Excel chuẩn hóa, mapping cột và báo lỗi",Không nhân đôi các mã; idempotent,FUNCTIONAL,NOT_RUN
+UAT-FR-021,FR-021,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Phụ trách bộ phận tạo kế hoạch tuần ISO (thứ Hai–Chủ nhật),"Bộ phận, tuần, phân công theo nhân viên; lọc tháng",FUNCTIONAL,NOT_RUN
+UAT-FR-022,FR-022,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Chọn việc từ danh mục đúng bộ phận và có hiệu lực,Không giao mã draft vào kế hoạch KPI chính thức,FUNCTIONAL,NOT_RUN
+UAT-FR-023,FR-023,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Nhập mô tả, kết quả, tiêu chí, kỳ ghi nhận, ngày đến hạn, số đơn vị và quy mô",Tính preview điểm giao ngay; yêu cầu không hợp lệ bị chặn,FUNCTIONAL,NOT_RUN
+UAT-FR-024,FR-024,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Phân công 1 hoặc nhiều nhân viên, điểm chia công bằng",Điểm gói chung phân bổ không vượt 100%; mặc định chia đều,FUNCTIONAL,NOT_RUN
+UAT-FR-025,FR-025,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Tạo việc định kỳ từ mẫu tuần/ca, kiểm soát trùng",Không sinh trùng cùng người/mã/ca/khu vực/tuần,FUNCTIONAL,NOT_RUN
+UAT-FR-026,FR-026,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Nhân viên xem danh sách việc cá nhân theo tuần/tháng,"Chỉ hiện việc mình, có lọc trạng thái/hạn",FUNCTIONAL,NOT_RUN
+UAT-FR-027,FR-027,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Cập nhật tiến độ và trạng thái có quy tắc,Không cho chuyển vô điều kiện từ hủy sang đã nghiệm thu,FUNCTIONAL,NOT_RUN
+UAT-FR-028,FR-028,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Theo dõi việc quá hạn, chờ xử lý, tạm dừng",Có người chịu trách nhiệm; lịch sử đổi hạn,FUNCTIONAL,NOT_RUN
+UAT-FR-029,FR-029,P1,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Sao chép kế hoạch từ tuần trước, chỉnh trước khi giao",Không chép cả kết quả nghiệm thu hoặc chứng cứ cũ,FUNCTIONAL,NOT_RUN
+UAT-FR-030,FR-030,P1,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Giao việc đột xuất ngoài kế hoạch với lý do,Phụ trách duyệt; phân biệt phát sinh và thường xuyên,FUNCTIONAL,NOT_RUN
+UAT-FR-031,FR-031,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Upload minh chứng (tùy việc), ghi nhận nộp kết quả","Tệp kiểm tra loại/dung lượng/quyền, không public URL",FUNCTIONAL,NOT_RUN
+UAT-FR-032,FR-032,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Nhân viên đề nghị hoàn thành từng nhiệm vụ,"Khóa phiên bản kết quả nộp, chuyển chờ nghiệm thu",FUNCTIONAL,NOT_RUN
+UAT-FR-033,FR-033,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Phụ trách nghiệm thu 0/50/70/100 + nhận xét,Chỉ khi phê duyệt mới cộng điểm đạt; người duyệt và timestamp,FUNCTIONAL,NOT_RUN
+UAT-FR-034,FR-034,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Từ chối/yêu cầu bổ sung với lý do,Trả lại đang thực hiện hoặc trạng thái chờ xử lý theo luồng,FUNCTIONAL,NOT_RUN
+UAT-FR-035,FR-035,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Nhân viên khiếu nại điểm nhiệm vụ hoặc điểm KPI tháng,Có hạn tiếp nhận cấu hình; tạo mã khiếu nại và dấu vết,FUNCTIONAL,NOT_RUN
+UAT-FR-036,FR-036,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Phụ trách phản hồi/giải trình; lãnh đạo quyết định trường hợp tranh chấp,"Chỉ sửa điểm bằng quyết định có lý do, log và quyền",FUNCTIONAL,NOT_RUN
+UAT-FR-037,FR-037,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Ngoại lệ: thiếu việc khách quan, nghỉ hợp lệ, lỗi hệ thống, đổi lịch, v.v.",Không tự loại C khi có ngoại lệ mở; lãnh đạo duyệt cách xử lý,FUNCTIONAL,NOT_RUN
+UAT-FR-038,FR-038,P1,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Nhận xét, checklist, nhật ký tiến độ và lịch sử bằng chứng","Hiển thị timeline theo thời gian, phân quyền",FUNCTIONAL,NOT_RUN
+UAT-FR-039,FR-039,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Tính điểm từng lượt theo D×2×U×Q×share×R,"Tính Decimal, đối chiếu kết quả reference calculator",FUNCTIONAL,NOT_RUN
+UAT-FR-040,FR-040,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Cộng điểm theo người và kỳ tháng được chốt,Một gói có hai người không nhân đôi điểm toàn gói,FUNCTIONAL,NOT_RUN
+UAT-FR-041,FR-041,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Tính KPI tháng theo mục tiêu T được duyệt + điều chỉnh,Không chia T=0; giới hạn bonus +10/penalty −15,FUNCTIONAL,NOT_RUN
+UAT-FR-042,FR-042,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Tính loại ABC theo phiên bản ngưỡng có hiệu lực trong kỳ,Đổi ngưỡng kỳ mới không đổi kết quả kỳ khóa,FUNCTIONAL,NOT_RUN
+UAT-FR-043,FR-043,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Phụ trách bộ phận lập và gửi bảng tổng hợp KPI tháng,"Danh sách nhân viên, điểm giao, đạt, T, KPI, loại, ngoại lệ",FUNCTIONAL,NOT_RUN
+UAT-FR-044,FR-044,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Lãnh đạo duyệt, yêu cầu sửa, khóa kết quả tháng",Kỳ khóa không bị sửa thông thường; có mã phiên bản báo cáo,FUNCTIONAL,NOT_RUN
+UAT-FR-045,FR-045,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Xuất PDF in, Excel và CSV gửi Kế toán chỉ sau phê duyệt","Báo cáo có kỳ, mã phát hành, người duyệt, ngày duyệt",FUNCTIONAL,NOT_RUN
+UAT-FR-046,FR-046,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Dashboard cá nhân, phòng ban, toàn công ty tùy quyền","Thống kê tiến độ, chờ nghiệm thu, quá hạn, KPI sơ bộ/chính thức",FUNCTIONAL,NOT_RUN
+UAT-FR-047,FR-047,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Lưu lịch sử công việc/điểm, lọc tuần/tháng/năm",Đối chiếu được dữ liệu với snapshot kỳ,FUNCTIONAL,NOT_RUN
+UAT-FR-048,FR-048,P0,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Cấm phát hành khi thiếu mục tiêu/ngoại lệ/khiếu nại hoặc chưa nghiệm thu theo kỳ,Hiển thị checklist blocking reasons,FUNCTIONAL,NOT_RUN
+UAT-FR-049,FR-049,P1,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Thông báo nhận việc, gần hạn, cần duyệt, kết quả, khiếu nại","Có thông báo trong ứng dụng, tránh lộ thông tin người khác",FUNCTIONAL,NOT_RUN
+UAT-FR-050,FR-050,P1,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,"Export báo cáo theo phòng, so sánh nhóm vị trí, lịch sử KPI",Không so sánh điểm thô giữa vị trí khác nhau như kết luận chất lượng,FUNCTIONAL,NOT_RUN
+UAT-FR-051,FR-051,P1,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Nhật ký thay đổi có bản trước/bản sau,"Kiểm tra ai sửa điểm, ngưỡng, mục tiêu, deadline",FUNCTIONAL,NOT_RUN
+UAT-FR-052,FR-052,P1,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Sao lưu/khôi phục và kiểm tra trạng thái hệ thống,Có hướng dẫn và kiểm thử phục hồi,FUNCTIONAL,NOT_RUN
+UAT-FR-053,FR-053,P1,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Hủy/kết thúc nhiệm vụ hoặc khóa tài khoản không xóa lịch sử,Lưu lý do và người có quyền thao tác,FUNCTIONAL,NOT_RUN
+UAT-FR-054,FR-054,P1,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Tính KPI tháng thử riêng với bản chính thức,Bản nháp có nhãn; báo cáo payroll chỉ cho kỳ khóa,FUNCTIONAL,NOT_RUN
+UAT-FR-055,FR-055,P2,ROLE_FROM_RBAC,Đã đăng nhập đúng vai trò; dữ liệu seed/demo và chính sách tương ứng hợp lệ,Nâng cấp tích hợp email/SSO hoặc hệ thống kế toán,Chỉ thêm khi có API/phê duyệt riêng,FUNCTIONAL,NOT_RUN
+UAT-INF-01,CROSS_CUTTING,P0,Admin,Ứng dụng chưa khởi tạo,docker compose up và gọi healthcheck,"Web+DB chạy, migration hợp lệ",DEPLOY,NOT_RUN
+UAT-INF-02,CROSS_CUTTING,P0,Admin,Database trống,Chạy seed hai lần,"5 bộ phận, 64 mã không trùng, 21 hồ sơ, 26 legacy approved, 38 draft",IMPORT,NOT_RUN
+UAT-SEC-01,CROSS_CUTTING,P0,Employee,Hai người A/B có việc khác nhau,A thay ID B trong GET task/review/evidence,"403/404, không rò rỉ nội dung/metadata",RBAC,NOT_RUN
+UAT-SEC-02,CROSS_CUTTING,P0,Department Manager,Manager LT,"Đọc KPI nhân viên BV, đọc catalog BV","KPI BV từ chối, catalog BV chỉ-đọc thành công",RBAC,NOT_RUN
+UAT-SEC-03,CROSS_CUTTING,P0,Employee,Có quyền truy cập UI,Gọi thẳng API duyệt bằng POST,"403, không cập nhật điểm",RBAC,NOT_RUN
+UAT-SEC-04,CROSS_CUTTING,P0,Employee,Có file thuộc nhân viên khác,Mở signed URL hay GET /evidence/{id},403; không trả file hoặc object_key,FILES,NOT_RUN
+UAT-SEC-05,CROSS_CUTTING,P0,Admin,1 user có KPI lịch sử,Vô hiệu user,Không thể login; lịch sử/kỳ KPI không bị mất,SECURITY,NOT_RUN
+UAT-SEC-06,CROSS_CUTTING,P0,Admin,"Nguồn có phone/email, không có DOB",Import 21 hồ sơ,"Phone giữ 0 đầu, DOB NULL; không public SĐT/email",PRIVACY,NOT_RUN
+UAT-CAT-01,CROSS_CUTTING,P0,Department Manager,Job draft LET.07,Tạo nhiệm vụ tính KPI chính thức LET.07,409 UNAPPROVED_JOB trước khi duyệt,CATALOG,NOT_RUN
+UAT-CAT-02,CROSS_CUTTING,P0,Leader,Job chưa duyệt,Phê duyệt phiên bản LET.07 rồi giao việc kỳ hợp lệ,Giao được; snapshot version mới lưu,CATALOG,NOT_RUN
+UAT-CAT-03,CROSS_CUTTING,P0,Admin,Job version cũ đã dùng,Đổi D=4→3 ở danh mục,"Gói cũ giữ điểm gốc, gói mới dùng version mới",VERSIONING,NOT_RUN
+UAT-KPI-01,CROSS_CUTTING,P0,Manager,SK.02 D4 U1 Q1.5 share1,Nghiệm thu R70%,G=12; A=8.4,CALC,NOT_RUN
+UAT-KPI-02,CROSS_CUTTING,P0,Manager,"SK.01 D5 U1 Q2, 2 người chia 50%","Nghiệm thu người 1=100%, người 2=70%",Tổng điểm giao gói=20; G mỗi người=10; A=10 và 7,CALC,NOT_RUN
+UAT-KPI-03,CROSS_CUTTING,P0,Manager,T=100 A=91.4 Bonus=3 Penalty=1,Lập bảng tổng hợp,"KPI=93.4, B theo 95/80",CALC,NOT_RUN
+UAT-KPI-04,CROSS_CUTTING,P0,Leader,Ngưỡng kỳ sau A90 B80,Kiểm tra điểm 79.99/80/89.99/90/108,C/B/B/A/A; không chồng 90,CALC,NOT_RUN
+UAT-KPI-05,CROSS_CUTTING,P0,Manager,T chưa duyệt/0,Tính KPI tháng,"Không xếp ABC, chặn khóa",BLOCKER,NOT_RUN
+UAT-KPI-06,CROSS_CUTTING,P0,Manager,T90 G60 A60 do thiếu việc,Đề xuất khóa KPI,"Hiện ngoại lệ cần quyết định, không tự gán C",EXCEPTION,NOT_RUN
+UAT-KPI-07,CROSS_CUTTING,P0,Manager,"Bonus20 Penalty20, T100 A100",Tính thử KPI,"Giới hạn bonus 10 penalty 15, KPI=95",CALC,NOT_RUN
+UAT-KPI-08,CROSS_CUTTING,P0,Manager,Q3 hoặc R0.6,Giao việc/duyệt,422 giá trị không thuộc chính sách,VALIDATION,NOT_RUN
+UAT-KPI-09,CROSS_CUTTING,P0,Manager,Một tuần ca có 8 khách,Giao LET.01 1 ca,"U=1, không nhân thành 8 lượt",ANTI_DUP,NOT_RUN
+UAT-KPI-10,CROSS_CUTTING,P0,Manager,Đã nghiệm thu 1 nhiệm vụ,Nhấn approve lần 2 cùng Idempotency-Key,Không tạo thêm điểm/review mới trùng,ANTI_DUP,NOT_RUN
+UAT-KPI-11,CROSS_CUTTING,P0,Manager,Một gói có 2 nhân viên,Đặt share 60% và 60%,"422 INVALID_ALLOCATION, không publish",VALIDATION,NOT_RUN
+UAT-WEEK-01,CROSS_CUTTING,P0,Manager,Kế hoạch tuần 04/01/2027,Giao việc cho user ngoài department_scope,403; không tăng số việc,RBAC,NOT_RUN
+UAT-WEEK-02,CROSS_CUTTING,P0,Manager,"Có 2 ca trùng người, mã, ca, khu vực",Publish kế hoạch,409 DUPLICATE_SHIFT_ASSIGNMENT hoặc chặn/cảnh báo có xử lý hợp lệ,ANTI_DUP,NOT_RUN
+UAT-REV-01,CROSS_CUTTING,P0,Employee,Việc đang thực hiện,Gửi đề nghị hoàn thành,"Trạng thái chờ nghiệm thu, không tự cộng điểm",REVIEW,NOT_RUN
+UAT-REV-02,CROSS_CUTTING,P0,Employee,Review 70% đã nhận,Gửi khiếu nại,Có hồ sơ OPEN và chặn khóa kỳ liên quan,APPEAL,NOT_RUN
+UAT-REV-03,CROSS_CUTTING,P0,Leader,Có khiếu nại OPEN,Duyệt và khóa kỳ,409 MONTH_NOT_READY,APPEAL,NOT_RUN
+UAT-REP-01,CROSS_CUTTING,P0,Leader,Kỳ chưa có approved target,Approve-lock,409 với mã người và target chưa duyệt,REPORT,NOT_RUN
+UAT-REP-02,CROSS_CUTTING,P0,Leader,Kỳ đủ điều kiện,"Approve-lock, xuất PDF và XLSX","File kỳ/điểm/ABC hash nhất quán, có người duyệt",REPORT,NOT_RUN
+UAT-REP-03,CROSS_CUTTING,P0,Manager,Kỳ mới DRAFT,Mở export chính thức cho kế toán,409 REPORT_NOT_LOCKED,REPORT,NOT_RUN
+UAT-REP-04,CROSS_CUTTING,P0,Leader,Kỳ khóa đã có PDF,Phê duyệt hiệu chỉnh ngoại lệ sau khóa,"Bản cũ giữ, bản version N+1, trace audit",VERSIONING,NOT_RUN
+UAT-REP-05,CROSS_CUTTING,P0,Leader,Chuyển ngưỡng ABC vào kỳ mới,Xem kỳ cũ đã khóa,Xếp loại kỳ cũ giữ theo thresholds snapshot,VERSIONING,NOT_RUN
+UAT-OPS-01,CROSS_CUTTING,P1,Admin,Đã có dữ liệu thử,Backup DB + file và restore,Khôi phục được file/điểm/phiên bản tương ứng,OPS,NOT_RUN
+UAT-OPS-02,CROSS_CUTTING,P1,Admin,Ứng dụng build,Run lint/test/build/e2e,"Báo cáo pass, có hướng dẫn lệnh triển khai",OPS,NOT_RUN

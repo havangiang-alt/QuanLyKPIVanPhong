@@ -1,0 +1,4 @@
+# Chính sách seed / import
+`catalog_88_draft.csv/json`: 64 dòng từ danh mục nguồn 5 nhóm + 14 NS +10 LX đề xuất mới. **88 là danh sách cần kiểm định, KHÔNG phải 88 mã được phê duyệt.** Mọi row có `approval_status=DRAFT_REVIEW`; trường difficulty của 64 mã là nguồn legacy; difficulty 24 mã là đề xuất. Cần xác nhận 18 mã flagged rủi ro trong nguồn `08_RAO_SOAT_64_MA`.
+
+Seed theo natural key `(group,code,version)` với source fingerprint; idempotent `upsert` DRAFT, không update ACTIVE hay đã referenced tasks; source data không tạo users. Không nhập PII 21 nhân viên từ bộ legacy trừ khi chủ dự án chủ động duyệt và hạ tầng bảo mật sẵn sàng. Mọi import phải dry-run preview + validate mã trùng/trường thiếu/score formula/ràng buộc và có người xác nhận. **Không tự nâng ACTIVE**. Không tự tạo fake official targets.

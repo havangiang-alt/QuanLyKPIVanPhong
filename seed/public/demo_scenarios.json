@@ -1,0 +1,20 @@
+{
+  "mode": "SANDBOX_ONLY",
+  "note": "Dữ liệu giả lập để chạy demo UI/API. Không gán KPI, ca hoặc kết quả giả cho 21 hồ sơ nhân sự thật.",
+  "demo_month": "2027-01",
+  "proposed_demo_users": [
+    {"display_name":"Quản trị DEMO","role":"SYSTEM_ADMIN","department_codes":[]},
+    {"display_name":"Lãnh đạo DEMO","role":"COMPANY_LEADER","department_codes":[]},
+    {"display_name":"Phụ trách Hành chính DEMO","role":"DEPARTMENT_MANAGER","department_codes":["HC"]},
+    {"display_name":"Nhân viên Hành chính DEMO","role":"EMPLOYEE","department_codes":["HC"]}
+  ],
+  "password_handling": "Tài khoản demo chỉ tạo khi lệnh CLI nhận biến môi trường chứa bí mật; không có mật khẩu cố định trong gói.",
+  "synthetic_tasks": [
+    {"department":"HC","code":"SK.02","unit_quantity":"1","scale_factor":"1.5","share":"1","review_rate":"0.7","assigned_points_expected":"12","awarded_points_expected":"8.4"},
+    {"department":"LT","code":"LET.01","unit_quantity":"5","scale_factor":"1","share":"1","review_rate":"1","assigned_points_expected":"30","awarded_points_expected":"30"},
+    {"department":"TV","code":"TAP.01","unit_quantity":"4","scale_factor":"1","share":"1","review_rate":"0.7","assigned_points_expected":"24","awarded_points_expected":"16.8"},
+    {"department":"BEP","code":"BEP.02","unit_quantity":"5","scale_factor":"1","share":"1","review_rate":"1","assigned_points_expected":"40","awarded_points_expected":"40"},
+    {"department":"BV","code":"BAV.03","unit_quantity":"10","scale_factor":"1","share":"1","review_rate":"1","assigned_points_expected":"40","awarded_points_expected":"40"}
+  ],
+  "demo_approval_note": "Các mã thuộc 38 mã DRAFT chỉ được dùng trong sandbox; không chuyển dữ liệu demo thành báo cáo kế toán chính thức."
+}

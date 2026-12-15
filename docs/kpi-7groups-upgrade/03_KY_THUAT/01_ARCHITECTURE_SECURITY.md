@@ -1,0 +1,9 @@
+# KIẾN TRÚC VÀ YÊU CẦU PHI CHỨC NĂNG
+**Không có source repo tại thời điểm thiết kế. Hãy ADAPT kiến trúc đang có sau audit; không ép rewrite stack.**
+Frontend responsive role-based; backend services boundary IAM, Catalog, Planning, Task, Acceptance, KPI Engine, Shift, Vehicle, Close & Report, Import, Notification, Audit. DB relational transactions, numeric exact. File store private, malware scanning as available, authorized download. Background workers only for recurring draft, reminders, inspection alerts, recurring AUTO_NO_EXCEPTION, report delivery retries; worker idempotent.
+
+Security: org/group/individual scoping server-side; deny-by-default; password hashing current established library; SSO if configured; MFA for elevated approvers; CSRF/session protection if cookie sessions; RBAC across exports, notifications and upload; prevent IDOR; upload whitelist size/mime/content, private storage, audit. IT technical admin cannot sign KPI. Obfuscate PII in logs and external monitor; backups encrypted and segregated; periodic recovery test and documented RPO/RTO PENDING.
+
+Reliability: task/approval/lock transactional; stable idempotency keys; retry safe background jobs, outbox pattern preferred to avoid partial sent notifications; track report content SHA256; fail closed where policy missing. Database migrations additive + data backfill + dual-read/compatibility only as required by existing repo. Index tasks(employee/status/due), reports(month/version), booking(vehicle/times), audit(entity/time). Configurable NFR performance/concurrency to be measured in pilot (do not invent SLA).
+
+Testing: pure Decimal unit; integration DB transaction/locking; API auth IDOR; E2E mobile/desktop workflows; data migration integrity before/after; backup and restore rehearsal; smoke staging; no P0/P1 critical. Deployment with feature flags for new groups, read-only legacy month and pilot mode separate; rollback instructions in 05.

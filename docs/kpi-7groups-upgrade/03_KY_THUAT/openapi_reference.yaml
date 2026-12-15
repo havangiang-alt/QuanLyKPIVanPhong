@@ -1,0 +1,87 @@
+openapi: 3.0.3
+info:
+  title: KPI 7-group WebApp - Reference API
+  version: '2.0-proposed'
+  description: Contract examples. Must map to the existing backend and actual schema.
+servers:
+  - url: /api/v2
+paths:
+  /me:
+    get:
+      summary: User and scoped capabilities
+      responses:
+        '200': {description: Current authenticated user}
+        '401': {description: Unauthenticated}
+  /tasks:
+    get:
+      summary: Query tasks filtered by row-level permission
+      parameters:
+        - in: query
+          name: week
+          schema: {type: string, format: date}
+      responses:
+        '200': {description: Scoped tasks}
+        '403': {description: Forbidden}
+    post:
+      summary: Create task with catalog/scale snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [catalogVersionId, assignees, scale, dueAt, idempotencyKey]
+              properties:
+                catalogVersionId: {type: string}
+                scale: {type: string, enum: ['1','1.5','2']}
+                scaleEvidence: {type: string}
+                assignees:
+                  type: array
+                  items:
+                    type: object
+                    required: [employeeId, share]
+                    properties:
+                      employeeId: {type: string}
+                      share: {type: string}
+                dueAt: {type: string, format: date-time}
+                idempotencyKey: {type: string}
+      responses:
+        '201': {description: Task created}
+        '409': {description: Business conflict}
+        '422': {description: Validation failed}
+  /tasks/{taskId}/acceptances:
+    post:
+      summary: Accept with verifiable evidence and server-side scoring
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [submissionId, grade, idempotencyKey]
+              properties:
+                submissionId: {type: string}
+                grade: {type: integer, enum: [0, 50, 70, 100]}
+                reason: {type: string}
+                idempotencyKey: {type: string}
+      responses:
+        '200': {description: Acceptance saved, ledger updated}
+        '403': {description: Forbidden}
+        '409': {description: Period locked or stale task}
+  /months/{month}/approve:
+    post:
+      summary: Leadership approval; official immutable report version
+      parameters:
+        - name: month
+          in: path
+          required: true
+          schema: {type: string, pattern: '^\d{4}-\d{2}$'}
+      responses:
+        '200': {description: Official report published}
+        '403': {description: Forbidden}
+        '409': {description: Month not ready}

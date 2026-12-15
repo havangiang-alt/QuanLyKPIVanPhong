@@ -1,0 +1,22 @@
+[
+  {
+    "code": "HC",
+    "name": "Hành chính"
+  },
+  {
+    "code": "LT",
+    "name": "Lễ tân"
+  },
+  {
+    "code": "TV",
+    "name": "Tạp vụ"
+  },
+  {
+    "code": "BEP",
+    "name": "Nhà bếp"
+  },
+  {
+    "code": "BV",
+    "name": "Bảo vệ"
+  }
+]

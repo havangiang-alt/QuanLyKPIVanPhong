@@ -1,0 +1,89 @@
+﻿group,code,title,source,difficulty,base_score,scale_thresholds_status,acceptance_status,approval_status,notes
+Hành chính,CSVC.01,Quản lý cơ sở vật chất và điều kiện làm việc văn phòng,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,CSVC.02,Phối hợp kiểm kê và đề xuất xử lý tài sản,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,CT.01,Sắp xếp hậu cần công tác và hỗ trợ thủ tục xuất nhập cảnh,64_legacy_source,4,8,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,CT.02,Điều phối phương tiện phục vụ công việc,64_legacy_source,4,8,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HC01.01,Quản lý cung ứng thực phẩm và tổ chức bữa ăn,64_legacy_source,4,8,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HC01.02,Tổ chức hậu cần cuộc họp và tiếp khách,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HC01.03,Quản lý đăng ký và điều phối sử dụng phòng họp,64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HC01.04,"Quản lý và điều phối chuyển phát hồ sơ, bưu phẩm",64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HC02.01,Quản lý và giám sát hoạt động nhà bếp,64_legacy_source,4,8,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HC02.02,"Giám sát, điều phối và hỗ trợ hoạt động lễ tân",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HC02.03,Giám sát và điều phối hoạt động tạp vụ,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HC02.04,Giám sát và điều phối hoạt động bảo vệ,64_legacy_source,4,8,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HC03.01,"Hỗ trợ tài liệu, hồ sơ hành chính theo phân công",64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HC03.02,"Phối hợp công việc hành chính với cơ quan, địa phương",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HC03.03,Tổng hợp chứng từ và lập đề nghị thanh toán chi phí hành chính,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HC03.04,"Tổng hợp chấm công, nghỉ phép và làm thêm theo phân công",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HCNS.01,"Quản lý cấp phát, thu hồi thẻ nhân viên và phương tiện ra vào",64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HCNS.02,Tổ chức các chương trình chăm sóc sức khỏe nhân viên,64_legacy_source,4,8,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,HCNS.03,"Tổ chức thăm hỏi, hiếu hỉ và phúc lợi phát sinh",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,LT.01,"Mua sắm và cấp phát quà tặng dịp lễ, Tết",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,LT.02,"Tổ chức trang trí văn phòng dịp lễ, Tết",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,LT.03,"Tổ chức hậu cần tiệc, liên hoan dịp lễ, Tết",64_legacy_source,4,8,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,MS01.01,Thực hiện mua sắm và bảo đảm cung ứng vật tư thường xuyên,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,MS01.02,Mua sắm phục vụ cuộc họp và sự kiện,64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,MS02.01,Mua sắm trang thiết bị và vật dụng phục vụ văn phòng,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,MS03.01,Thực hiện mua sắm theo yêu cầu dự án,64_legacy_source,5,10,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,NV.01,Thực hiện nhiệm vụ đặc thù theo chỉ đạo Ban Giám đốc,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,SK.01,"Tổ chức hậu cần hội nghị, hội thảo và sự kiện nội bộ",64_legacy_source,5,10,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,SK.02,Xây dựng kịch bản sự kiện,64_legacy_source,4,8,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Hành chính,SK.03,Dàn dựng các tiết mục văn nghệ,64_legacy_source,5,10,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Lễ tân,LET.01,"Trực quầy, đón tiếp và hướng dẫn khách",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Lễ tân,LET.02,"Tiếp nhận và bàn giao thư từ, bưu phẩm",64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Lễ tân,LET.03,"Chuẩn bị và phục vụ cuộc họp, tiếp khách theo phân công",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Lễ tân,LET.04,Hỗ trợ đón tiếp khách tại sự kiện,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Lễ tân,LET.05,Kiểm tra và bảo đảm vật dụng tại quầy lễ tân,64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Lễ tân,LET.06,Hỗ trợ yêu cầu lễ tân độc lập ngoài kế hoạch,64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Lễ tân,LET.07,"Quản lý văn bản đến/đi, số hóa và lưu trữ theo phân công",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Lễ tân,LET.08,"Tiếp nhận và chuyển cuộc gọi, thông báo đúng đầu mối",64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Lễ tân,LET.09,Tiếp nhận yêu cầu và thực hiện đặt xe công tác,64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Tạp vụ,TAP.01,Vệ sinh khu vực làm việc và không gian chung,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Tạp vụ,TAP.02,Vệ sinh và kiểm tra khu nhà vệ sinh,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Tạp vụ,TAP.03,Tổng vệ sinh và vệ sinh chuyên sâu theo kế hoạch,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Tạp vụ,TAP.04,Chăm sóc cây xanh và cảnh quan văn phòng,64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Tạp vụ,TAP.05,Bổ sung vật tư vệ sinh tại khu vực sử dụng,64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Tạp vụ,TAP.06,"Vệ sinh phát sinh, hoàn nguyên sau sự kiện",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Nhà bếp,BEP.01,"Tiếp nhận, kiểm tra và sơ chế nguyên liệu",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Nhà bếp,BEP.02,Chế biến bữa ăn theo thực đơn được duyệt,64_legacy_source,4,8,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Nhà bếp,BEP.03,"Chia suất, bố trí và phục vụ bữa ăn",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Nhà bếp,BEP.04,"Vệ sinh khu chế biến, khu ăn và dụng cụ bếp",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Nhà bếp,BEP.05,Thực hiện vệ sinh an toàn thực phẩm và lưu mẫu,64_legacy_source,4,8,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Nhà bếp,BEP.06,Theo dõi tồn thực phẩm và hạn chế hao hụt,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Nhà bếp,BEP.07,Chuẩn bị và phục vụ suất ăn phát sinh,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Nhà bếp,BEP.08,Bảo quản dụng cụ và báo cáo hỏng hóc thiết bị bếp,64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Nhà bếp,BEP.09,Phân công và kiểm tra hoạt động của phụ bếp,64_legacy_source,4,8,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Bảo vệ,BAV.01,"Trực chốt, hướng dẫn và kiểm soát người ra vào",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Bảo vệ,BAV.02,Quản lý xe và phương tiện tại khu vực được giao,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Bảo vệ,BAV.03,Ghi nhật ký và bàn giao ca bảo vệ,64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Bảo vệ,BAV.04,"Điều tiết khách, xe và an ninh tại sự kiện",64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Bảo vệ,BAV.05,Tiếp nhận và xử lý ban đầu sự cố an ninh,64_legacy_source,4,8,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Bảo vệ,BAV.06,Kiểm tra khu vực và báo cáo nguy cơ an ninh,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Bảo vệ,BAV.07,"Kiểm tra, bảo quản vật dụng phục vụ trực bảo vệ",64_legacy_source,2,4,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Bảo vệ,BAV.08,Theo dõi camera và thiết bị giám sát an ninh,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Bảo vệ,BAV.09,Kiểm tra trực quan an toàn PCCC và phối hợp sơ tán theo phương án,64_legacy_source,4,8,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Bảo vệ,BAV.10,Kiểm soát tài sản và hàng hóa ra vào công ty,64_legacy_source,3,6,PENDING,PENDING,DRAFT_REVIEW,"Nguồn 64 mã, không suy ra đã được lãnh đạo phê duyệt"
+Nhân sự,NS.01,Tiếp nhận và chuẩn hóa yêu cầu tuyển dụng,NS_LX_proposed_v1_1,2,4,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Nhân sự,NS.02,Đăng tuyển và quản lý kênh tuyển dụng,NS_LX_proposed_v1_1,2,4,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Nhân sự,NS.03,Sàng lọc hồ sơ ứng viên theo tiêu chí,NS_LX_proposed_v1_1,3,6,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Nhân sự,NS.04,Điều phối phỏng vấn và tổng hợp phản hồi,NS_LX_proposed_v1_1,3,6,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Nhân sự,NS.05,Thông báo kết quả tuyển dụng và chuẩn bị tiếp nhận,NS_LX_proposed_v1_1,3,6,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Nhân sự,NS.06,Chuẩn bị hồ sơ và hợp đồng lao động,NS_LX_proposed_v1_1,4,8,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Nhân sự,NS.07,"Theo dõi mốc thử việc, gia hạn và tái ký",NS_LX_proposed_v1_1,3,6,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Nhân sự,NS.08,Đối soát dữ liệu chấm công gửi Kế toán,NS_LX_proposed_v1_1,4,8,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Nhân sự,NS.09,Chuẩn bị và chuyển hồ sơ BHXH cho đầu mối kê khai,NS_LX_proposed_v1_1,4,8,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Nhân sự,NS.10,Cập nhật hồ sơ nhân sự và biến động lao động,NS_LX_proposed_v1_1,3,6,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Nhân sự,NS.11,Soạn biểu mẫu/quy trình nhân sự theo phân công,NS_LX_proposed_v1_1,4,8,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Nhân sự,NS.12,Tổ chức hậu cần đào tạo hoặc hội nhập,NS_LX_proposed_v1_1,3,6,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Nhân sự,NS.13,"Lập hồ sơ điều chuyển, bổ nhiệm hoặc nghỉ việc",NS_LX_proposed_v1_1,4,8,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Nhân sự,NS.14,Báo cáo tuyển dụng/nhân sự định kỳ được giao,NS_LX_proposed_v1_1,3,6,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Lái xe,LX.01,Thực hiện nhóm chuyến công tác thông thường trong tuần,NS_LX_proposed_v1_1,4,8,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Lái xe,LX.02,Thực hiện chuyến đặc biệt phức tạp được giao riêng,NS_LX_proposed_v1_1,5,10,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Lái xe,LX.03,Kiểm tra an toàn xe đầu/ cuối ngày theo tuần,NS_LX_proposed_v1_1,3,6,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Lái xe,LX.04,Vệ sinh và duy trì tình trạng xe trong tuần,NS_LX_proposed_v1_1,2,4,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Lái xe,LX.05,"Thực hiện bảo dưỡng, đăng kiểm theo nhiệm vụ được giao",NS_LX_proposed_v1_1,4,8,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Lái xe,LX.06,Xử lý sự cố phương tiện có kết quả độc lập,NS_LX_proposed_v1_1,5,10,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Lái xe,LX.07,Bàn giao xe hoặc nhận xe theo phân công,NS_LX_proposed_v1_1,3,6,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Lái xe,LX.08,Tổng hợp đối chiếu chi phí chuyến đi được giao,NS_LX_proposed_v1_1,3,6,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Lái xe,LX.09,Kiểm tra định kỳ giấy tờ xe và đề xuất gia hạn,NS_LX_proposed_v1_1,3,6,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt
+Lái xe,LX.10,Phục vụ điều phối đặc biệt theo chỉ đạo được duyệt,NS_LX_proposed_v1_1,4,8,PENDING,PROPOSED,DRAFT_REVIEW,Đề xuất mới; không tự kích hoạt

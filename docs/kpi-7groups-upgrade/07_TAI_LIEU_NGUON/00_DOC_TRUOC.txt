@@ -1,0 +1,16 @@
+BỘ HỒ SƠ ĐẶC TẢ HỆ THỐNG KPI 7 NHÓM - v1.0 (14/12/2026)
+
+01_BRD_Dac_ta_nghiep_vu.docx: nguyên tắc nghiệp vụ, quyền, quy trình, tính điểm, báo cáo và pilot.
+02_SRS_Chuc_nang_du_lieu.docx: yêu cầu chức năng có mã FR, trạng thái, mô hình dữ liệu logic, API đề xuất, kiểm soát bảo mật.
+03_Ke_hoach_MVP_UAT_Pilot.docx: phạm vi MVP, backlog phát hành, tiêu chí UAT, 18 kịch bản test và pilot.
+04_Workbook_Danh_muc_Backlog_UAT.xlsx: 64 mã nguồn tham khảo của 5 nhóm, 2 vùng nhập mã Nhân sự/Lái xe, tham số, phân quyền, 30 yêu cầu FR, UAT và vấn đề cần duyệt.
+
+NGUỒN THAM CHIẾU
+- Các quy tắc và quyết định trong phiên trao đổi khảo sát tới Câu 204.
+- Workbook đính kèm: KPI_5_Nhom_Hoan_Thien_Pilot/01_Danh_muc_va_Bang_cham_KPI_5_Bo_Phan_64_Ma.xlsx, tab 01_DANH_MUC_64. Dữ liệu nguồn có nhãn dự thảo, không mặc định là chính sách chính thức.
+
+CẦN LƯU Ý
+- Đây là đặc tả phiên bản cơ sở, KHÔNG thay cho quyết định phê duyệt chỉ tiêu/mã KPI/điểm cuối cùng.
+- Mã Nhân sự và Lái xe chưa có danh mục nguồn đã duyệt; cố ý để ô trống, không phát minh mã hoặc điểm.
+- Sơ đồ API, cơ sở dữ liệu, phi chức năng và lịch rollout là đề xuất của nhóm thiết kế, cần IT xác nhận.
+- Trước lập trình: rà soát danh mục 7 nhóm, phương pháp hệ số quy mô trên đầu việc độc lập, mục tiêu cá nhân, lịch ca/xe, phân cấp phê duyệt.

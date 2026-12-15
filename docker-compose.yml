@@ -1,0 +1,102 @@
+name: kpi-van-phong
+
+x-app: &app
+  image: kpi-van-phong-app:latest
+  restart: unless-stopped
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
+    start_period: 20s
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Chạy "npm run env:init" trước}
+      KPI_OWNER_PASSWORD: ${KPI_OWNER_PASSWORD:?}
+      KPI_APP_PASSWORD: ${KPI_APP_PASSWORD:?}
+      TZ: UTC
+    ports: ["127.0.0.1:${DB_PORT:-5440}:5432"]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./docker/initdb.sh:/docker-entrypoint-initdb.d/10-kpi.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U postgres -d kpi_test -c 'select 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Chạy migration và nạp dữ liệu nền (chạy lại an toàn, không trùng, không xóa dữ liệu)
+  migrate:
+    build: { context: ., target: tools }
+    image: kpi-van-phong-tools:latest
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://kpi_app:${KPI_APP_PASSWORD}@db:5432/kpi_official
+      MIGRATION_DATABASE_URL: postgres://kpi_owner:${KPI_OWNER_PASSWORD}@db:5432/kpi_official
+      DEMO_DATABASE_URL: postgres://kpi_app:${KPI_APP_PASSWORD}@db:5432/kpi_demo
+      DEMO_MIGRATION_DATABASE_URL: postgres://kpi_owner:${KPI_OWNER_PASSWORD}@db:5432/kpi_demo
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?}
+      UPLOAD_DIR: /data/demo
+      APP_URL: ${APP_URL:-http://localhost:3100}
+      DEMO_APP_URL: ${DEMO_APP_URL:-http://localhost:3101}
+    volumes:
+      # Dữ liệu nhân sự thật chỉ được gắn khi chạy, không nằm trong image.
+      - ./seed/private:/app/seed/private:ro
+      - demo-files:/data/demo
+    command: ["sh", "-c", "npm run -s db:migrate -- --all && npm run -s db:seed && npm run -s db:seed:demo"]
+
+  app:
+    <<: *app
+    build: { context: ., target: runner }
+    environment:
+      APP_MODE: OFFICIAL
+      APP_URL: ${APP_URL:-http://localhost:3100}
+      DATABASE_URL: postgres://kpi_app:${KPI_APP_PASSWORD}@db:5432/kpi_official
+      UPLOAD_DIR: /data/files
+      SESSION_HOURS: ${SESSION_HOURS:-12}
+    ports: ["${APP_PORT:-3100}:3000"]
+    volumes: ["official-files:/data/files"]
+
+  app-demo:
+    <<: *app
+    environment:
+      APP_MODE: DEMO
+      APP_URL: ${DEMO_APP_URL:-http://localhost:3101}
+      DATABASE_URL: postgres://kpi_app:${KPI_APP_PASSWORD}@db:5432/kpi_demo
+      UPLOAD_DIR: /data/files
+      SESSION_HOURS: ${SESSION_HOURS:-12}
+    ports: ["${DEMO_APP_PORT:-3101}:3000"]
+    volumes: ["demo-files:/data/files"]
+
+  # Tác vụ định kỳ: tạo việc nháp tuần sau, tự nghiệm thu khi đủ điều kiện, cảnh báo hạn xe. Chạy lại không tạo trùng.
+  jobs:
+    image: kpi-van-phong-tools:latest
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    environment:
+      DATABASE_URL: postgres://kpi_app:${KPI_APP_PASSWORD}@db:5432/kpi_official
+      APP_URL: ${APP_URL:-http://localhost:3100}
+    command: ["npx", "tsx", "scripts/run-jobs.ts", "--loop"]
+
+  jobs-demo:
+    image: kpi-van-phong-tools:latest
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    environment:
+      DEMO_DATABASE_URL: postgres://kpi_app:${KPI_APP_PASSWORD}@db:5432/kpi_demo
+      DEMO_APP_URL: ${DEMO_APP_URL:-http://localhost:3101}
+    command: ["npx", "tsx", "scripts/run-jobs.ts", "--demo", "--loop"]
+
+volumes:
+  db-data:
+  official-files:
+  demo-files:
