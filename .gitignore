@@ -17,3 +17,5 @@ next-env.d.ts
 playwright-report/
 test-results/
 IMPLEMENTATION_STATUS.local.md
+
+.vercel
