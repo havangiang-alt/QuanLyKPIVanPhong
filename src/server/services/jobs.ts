@@ -12,7 +12,7 @@ import { audit, notifyEmployees, notifyManagers } from "../audit";
 import { type Ctx, loadUserById } from "../session";
 import { insertReview, log, postLedger, refreshPackage, setAssignment } from "./execution";
 import { assertPeriodsWritable, getSettings } from "./period";
-import { generateFromTemplates } from "./tasks";
+import { generateFromTemplates } from "./recurring";
 import { vehicleAlerts } from "./vehicles";
 
 /** Việc nháp tự tạo đứng tên Trưởng phòng Hành chính đang hoạt động; nội dung vẫn phải do người này duyệt rồi công bố. */
@@ -46,7 +46,7 @@ export async function recurringDrafts(today = vnDate()) {
     try {
       const g = await generateFromTemplates(ctx, { departmentId: d.id, weekStart });
       result.push({ department: d.name, created: g.created, alreadyExists: g.alreadyExists, skipped: g.skipped.map((s) => `${s.title}: ${s.reason}`).join("; ") || undefined });
-      if (g.created) await notifyManagers(db, d.id, { type: "DRAFTS_READY", title: `Có ${g.created} việc nháp tuần sau của nhóm ${d.name} chờ duyệt`, url: `/work-plans/${g.id}`, dedupeKey: `drafts:${d.id}:${weekStart}` });
+      if (g.created) await notifyManagers(db, d.id, { type: "DRAFTS_READY", title: `Có ${g.created} việc nháp tuần sau của nhóm ${d.name} chờ duyệt`, url: `/work-templates?week=${weekStart}`, dedupeKey: `drafts:${d.id}:${weekStart}` });
     } catch (e) {
       if (!(e instanceof AppError)) throw e;
       result.push({ department: d.name, skipped: e.message });

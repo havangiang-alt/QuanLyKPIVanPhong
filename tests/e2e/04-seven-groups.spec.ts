@@ -112,3 +112,27 @@ test("nghiệm thu theo tiêu chí: thiếu tiêu chí trọng yếu không ch�
   await head.goto("/workload");
   await head.screenshot({ path: `${SHOTS}/28-tai-viec.png`, fullPage: true });
 });
+
+test("lịch việc lặp lại: thêm việc cho một người, tạo nháp tuần sau rồi bấm một nút giao việc tuần", async ({ browser }) => {
+  const head = await login(browser, "truongphong.hc");
+  await head.goto("/work-templates");
+  await expect(head.getByRole("heading", { name: "Lịch việc lặp lại" })).toBeVisible();
+  const person = head.locator("section").filter({ hasText: "· Lễ tân" }).first();
+  await person.getByRole("button", { name: "Thêm việc" }).click();
+  const d = head.getByRole("dialog");
+  await d.getByLabel("Mã công việc (đã duyệt)").selectOption({ index: 1 });
+  await d.getByLabel("Tên việc").fill("Kiểm tra sổ khách E2E");
+  await d.getByLabel("Lặp lại").selectOption("BIWEEKLY");
+  await expect(d.getByLabel("Tuần bắt đầu chu kỳ")).toBeVisible();
+  await head.screenshot({ path: `${SHOTS}/29-them-viec-lap-lai.png` });
+  await d.getByRole("button", { name: "Lưu việc", exact: true }).click();
+  await expect(d).toBeHidden();
+  await expect(head.getByText("Kiểm tra sổ khách E2E").first()).toBeVisible();
+  await head.getByRole("button", { name: "Tạo việc nháp" }).click();
+  await dialog(head, "Tạo việc nháp");
+  await expect(head.getByText(/việc nháp chờ giao/).first()).toBeVisible();
+  await head.screenshot({ path: `${SHOTS}/30-giao-viec-tuan.png`, fullPage: true });
+  await head.getByRole("button", { name: "Giao việc tuần" }).click();
+  await dialog(head, "Giao việc");
+  await expect(head.getByText(/việc nháp chờ giao/)).toHaveCount(0);
+});

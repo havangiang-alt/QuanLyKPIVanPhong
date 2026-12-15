@@ -416,11 +416,18 @@ export const workTemplates = pgTable(
     dueWeekday: smallint().notNull(),
     evidenceRequired: boolean().notNull().default(false),
     assigneeIds: jsonb().$type<string[]>().notNull(),
+    /** Tỷ phần của việc chung; NULL = chia đều */
+    shares: jsonb().$type<Record<string, string>>(),
+    /** WEEKLY hằng tuần; BIWEEKLY 2 tuần/lần tính từ anchorWeek; MONTHLY tuần có thứ Hai đầu tiên của tháng */
+    recurrence: varchar({ length: 10 }).$type<"WEEKLY" | "BIWEEKLY" | "MONTHLY">().notNull().default("WEEKLY"),
+    anchorWeek: date(),
     isActive: boolean().notNull().default(true),
     createdBy: uuid().notNull().references(() => users.id),
     createdAt: createdAt(),
+    updatedAt: createdAt(),
   },
   (t) => [
+    check("work_templates_recurrence_ck", sql`${t.recurrence} IN ('WEEKLY','BIWEEKLY','MONTHLY') AND (${t.recurrence} <> 'BIWEEKLY' OR ${t.anchorWeek} IS NOT NULL)`),
     check(
       "work_templates_days_ck",
       sql`${t.startWeekday} BETWEEN 1 AND 7 AND ${t.dueWeekday} BETWEEN ${t.startWeekday} AND 7`,

@@ -16,8 +16,9 @@ Tài khoản demo mới: `truongphong.hc` (Trưởng phòng Hành chính), `keto
 
 | Việc | Màn hình |
 |---|---|
-| Duyệt đề xuất của nhóm Hành chính, Nhân sự, Lái xe | Đề xuất của nhân viên |
-| Kiểm tra việc nháp định kỳ, rồi công bố | Kế hoạch tuần |
+| Cấu hình việc lặp lại của từng người; tạo nháp và giao việc cả tuần | Lịch việc lặp lại |
+| Duyệt việc nhân viên tự đề xuất (cả 7 nhóm) | Đề xuất của nhân viên |
+| Thêm việc phát sinh hoặc bỏ việc nháp của một nhóm trước khi giao | Kế hoạch tuần |
 | Xem việc chuyển tiếp, theo kế hoạch, phát sinh | Công việc tuần |
 | Xử lý quá tải, giãn hạn, chuyển người | Điều phối tải việc; hoặc mở từng việc |
 | Nghiệm thu: đánh dấu tiêu chí đạt rồi chọn mức | Chờ nghiệm thu |
@@ -26,11 +27,24 @@ Tài khoản demo mới: `truongphong.hc` (Trưởng phòng Hành chính), `keto
 | Giao kiểm tra, xác nhận khắc phục | Kiểm tra chất lượng |
 | Trình KPI tháng | Bảng KPI nhóm |
 
+### Giao việc tự động hằng tuần
+
+1. **Cấu hình một lần.** Mở **Lịch việc lặp lại**. Mỗi người là một khung, bấm **Thêm việc**: chọn mã đã duyệt, ngày bắt đầu/đến hạn trong tuần, hệ số Q và chu kỳ:
+   - *Hằng tuần*;
+   - *2 tuần/lần*: chọn tuần bắt đầu chu kỳ;
+   - *Hằng tháng*: tạo ở tuần có thứ Hai đầu tiên của tháng.
+   Chọn nhiều người là **một việc chung**: điểm của việc được chia đều, hoặc nhập tỷ lệ (ví dụ 60, 40; tổng 100). Khung của mỗi người hiện điểm dự kiến mỗi tuần, cả tháng và so với điểm tối thiểu. Nút **Sao chép lịch** chép các việc riêng sang người khác cùng nhóm.
+2. **Sáng thứ Bảy** hệ thống tự tạo việc nháp tuần sau cho cả 7 nhóm và báo cho Trưởng phòng (cần lãnh đạo bật "Tự tạo việc nháp tuần sau" tại **Điều kiện vận hành**). Có thể bấm **Tạo việc nháp** để tạo ngay. Người đang nghỉ, mã chưa duyệt bị bỏ qua, có ghi lý do. Chạy lại không tạo trùng.
+3. **Xem lại.** Bảng "Giao việc tuần" liệt kê từng nhóm; bấm tên nhóm để thêm việc phát sinh, bỏ việc nháp hoặc đổi người. Nhân viên chưa thấy việc nháp, việc nháp chưa có điểm.
+4. **Bấm "Giao việc tuần"** một lần: việc nháp của mọi nhóm được giao, nhân viên nhận thông báo.
+
+Sửa hoặc ngừng một việc lặp lại chỉ áp dụng từ lần tạo sau; việc đã tạo giữ nguyên.
+
 Nhân viên nghỉ trọn tháng: lập ngoại lệ "Nghỉ hợp lệ", lãnh đạo chọn "Nghỉ trọn tháng: không đánh giá".
 
 ## Nhân viên
 
-- **Công việc tuần** là màn hình chính. Nhóm Hành chính, Nhân sự, Lái xe bấm **Đề xuất công việc**.
+- **Công việc tuần** là màn hình chính. Nhân viên cả 7 nhóm bấm **Đề xuất công việc** để tự thêm việc phát sinh; Trưởng phòng duyệt mới thành việc chính thức.
 - **Bảo vệ:** mở ca của mình để ghi nhật ký, bàn giao. Người ca sau phải tự đăng nhập và xác nhận nhận ca.
 - **Lái xe:** mở **Lịch xe**, bấm **Kiểm tra và xuất xe** trước khi đi, **Kết thúc chuyến** khi đã dừng xe.
 - Thông báo có nút **Xác nhận đã nắm** (việc khẩn, đổi ca, an toàn) cần bấm xác nhận.

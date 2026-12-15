@@ -23,7 +23,7 @@ export default function Week() {
   return (
     <>
       <PageHeader title="Công việc tuần" description={manage ? "Toàn bộ việc đã giao của các nhóm anh/chị phụ trách." : "Việc của anh/chị trong tuần đã chọn."}>
-        {!manage && me.planningMode === "PROPOSAL" && <ProposalForm week={f.week} />}
+        {!manage && me.employeeId && <ProposalForm week={f.week} />}
         {!manage && me.employeeId && (
           <FormDialog
             label="Báo quá tải"

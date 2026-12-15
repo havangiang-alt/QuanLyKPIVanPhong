@@ -254,7 +254,8 @@ describe("Tuần ba khu vực, đề xuất, điều phối", () => {
     const no = ok(await ns1.post("/proposals", { ...p, title: "Việc không cần thiết", scopeKey: "Khác" }));
     expect(code(await head.post(`/proposals/${no.id}/decide`, { approve: false }))).toBe("422 REASON_REQUIRED");
     ok(await head.post(`/proposals/${no.id}/decide`, { approve: false, note: "Trùng với việc đã giao" }));
-    expect(code(await tv1.post("/proposals", { ...p, jobCode: "TAP.01" }))).toBe("409 PROPOSAL_NOT_USED");
+    // Từ khi có lịch việc lặp lại, mọi nhóm đều được tự đề xuất việc phát sinh
+    expect(ok(await tv1.post("/proposals", { ...p, jobCode: "TAP.01", title: "Lau kính sảnh sau sự kiện" })).status).toBe("SUBMITTED");
     expect(ok(await hc1.get("/proposals")).items).toHaveLength(0);
   });
 
@@ -521,6 +522,91 @@ describe("Xe và chuyến đi", () => {
     expect(await getDb().$count(workPackages)).toBe(before + 2);
     const p = row(await preview("LX"), lx1);
     expect([p.taskCount, Number(p.assignedPoints), Number(p.awardedPoints)]).toEqual([2, 18, 0]);
+  });
+});
+
+describe("Lịch việc lặp lại theo từng người và giao việc tuần", () => {
+  const A1 = "2028-04-03"; // thứ Hai đầu tiên của tháng 4
+  const A2 = "2028-04-10";
+  const A3 = "2028-04-17";
+  const tpl = (over: J) => ({ departmentId: dept.BV, jobCode: "BAV.03", title: "Tuần tra", expectedOutput: "Sổ tuần tra đầy đủ", startWeekday: 1, dueWeekday: 5, ...over });
+  const bv = (r: J) => r.results.find((x: J) => x.department === "Bảo vệ");
+  const drafts = async (week: string) => (await getDb().select().from(workPackages).where(and(eq(workPackages.departmentId, dept.BV!), eq(workPackages.workWeekStart, week)))).filter((p) => p.status !== "DA_HUY");
+  let shared: J;
+
+  it("kiểm tra đầu vào: 2 tuần/lần cần tuần bắt đầu; tỷ phần đủ 100%; người phải cùng nhóm; nhân viên không cấu hình được", async () => {
+    expect(code(await head.post("/work-templates", tpl({ assigneeIds: [bv1.employeeId], recurrence: "BIWEEKLY" })))).toBe("400 INVALID_INPUT");
+    expect(code(await head.post("/work-templates", tpl({ assigneeIds: [bv1.employeeId, bv2.employeeId], shares: { [bv1.employeeId!]: "0.5", [bv2.employeeId!]: "0.4" } })))).toBe("422 INVALID_ALLOCATION");
+    expect(code(await head.post("/work-templates", tpl({ assigneeIds: [bv1.employeeId, tv1.employeeId] })))).toBe("422 EMPLOYEE_GROUP_MISMATCH");
+    expect(code(await bv1.post("/work-templates", tpl({ assigneeIds: [bv1.employeeId] })))).toBe("403 PERMISSION_DENIED");
+  });
+
+  it("tạo nháp theo chu kỳ hằng tuần / 2 tuần / hằng tháng; chạy lại không trùng; nhân viên chưa thấy nháp", async () => {
+    ok(await head.post("/work-templates", tpl({ title: "Tuần tra hằng tuần", scopeKey: "Cổng chính", assigneeIds: [bv1.employeeId] })));
+    ok(await head.post("/work-templates", tpl({ title: "Kiểm tra PCCC", scopeKey: "PCCC", recurrence: "BIWEEKLY", anchorWeek: A1, assigneeIds: [bv2.employeeId] })));
+    ok(await head.post("/work-templates", tpl({ title: "Tổng kiểm tra tháng", scopeKey: "Toàn khu", recurrence: "MONTHLY", assigneeIds: [bv1.employeeId] })));
+    shared = ok(await head.post("/work-templates", tpl({ title: "Trực sự kiện chung", scopeKey: "Sảnh", assigneeIds: [bv1.employeeId, bv2.employeeId], shares: { [bv1.employeeId!]: "0.6", [bv2.employeeId!]: "0.4" } })));
+    // Lưu được nhưng báo trước: mã chưa có hiệu lực ở tuần tới gần nhất (kiểm thử chạy ở năm 2028)
+    expect(shared.problems.every((x: string) => /BAV.03/.test(x))).toBe(true);
+    const g1 = ok(await head.post("/work-templates/generate-all", { weekStart: A1 }));
+    expect(bv(g1)).toMatchObject({ created: 4, alreadyExists: 0, error: null });
+    expect(bv(ok(await head.post("/work-templates/generate-all", { weekStart: A1 })))).toMatchObject({ created: 0, alreadyExists: 4 });
+    expect(await drafts(A1)).toHaveLength(4);
+    expect(bv(ok(await head.post("/work-templates/generate-all", { weekStart: A2 })))).toMatchObject({ created: 2 });
+    expect(bv(ok(await head.post("/work-templates/generate-all", { weekStart: A3 })))).toMatchObject({ created: 3 });
+    expect((await drafts(A3)).map((p) => p.title).sort()).toEqual(["Kiểm tra PCCC", "Trực sự kiện chung", "Tuần tra hằng tuần"]);
+    expect(ok(await bv1.get(`/week?weekStart=${A1}`)).planned).toHaveLength(0);
+  });
+
+  it("việc chung: một gói, một điểm, chia 60/40 theo tỷ lệ Trưởng phòng đặt", async () => {
+    const p = (await drafts(A1)).find((x) => x.templateId === shared.id)!;
+    const d: J = ok(await head.get(`/tasks/${p.id}`));
+    const pts = (w: Actor) => new Decimal(d.assignments.find((a: J) => a.employeeId === w.employeeId).assignedPoints);
+    expect(d.assignments).toHaveLength(2);
+    expect(pts(bv1).add(pts(bv2)).eq(d.totalPoints)).toBe(true);
+    expect(pts(bv1).div(d.totalPoints).toFixed(2)).toBe("0.60");
+  });
+
+  it("bảng theo từng người: điểm dự kiến tuần/tháng; sửa chỉ áp dụng lần tạo sau; sao chép việc riêng sang người khác", async () => {
+    const b: J = ok(await head.get(`/work-templates?departmentId=${dept.BV}&month=2028-04`));
+    const p1 = b.people.find((p: J) => p.id === bv1.employeeId);
+    expect(p1.templates).toHaveLength(3);
+    const one = Number(p1.templates.find((t: J) => t.title === "Tuần tra hằng tuần").points);
+    // Tháng 4/2028 có 4 thứ Hai: hằng tuần ×4 + hằng tháng ×1 + 60% việc chung ×4
+    expect(Number(p1.weeklyPoints)).toBeCloseTo(one + one * 0.6, 6);
+    expect(Number(p1.monthPoints)).toBeCloseTo(one * 4 + one + one * 0.6 * 4, 6);
+    expect(code(await bv1.get(`/work-templates?departmentId=${dept.BV}`))).toMatch(/^40[34]/);
+    const t = p1.templates.find((x: J) => x.title === "Tuần tra hằng tuần");
+    ok(await head.patch(`/work-templates/${t.id}`, { ...tpl({ title: "Tuần tra hằng tuần", scopeKey: "Cổng chính", dueWeekday: 6, assigneeIds: [bv1.employeeId] }) }));
+    expect((await drafts(A1)).find((x) => x.templateId === t.id)!.dueAt).toEqual(fromVn(addDays(A1, 4), "17:00"));
+    expect(ok(await head.post("/work-templates/copy", { fromEmployeeId: bv1.employeeId, toEmployeeId: bv2.employeeId }))).toEqual({ copied: 2 });
+    expect(code(await head.post("/work-templates/copy", { fromEmployeeId: bv1.employeeId, toEmployeeId: tv1.employeeId }))).toBe("422 EMPLOYEE_GROUP_MISMATCH");
+  });
+
+  it("người đang nghỉ bị bỏ qua kèm lý do; mã chưa duyệt báo trước khi lưu", async () => {
+    ok(await it_.patch(`/employees/${bv2.employeeId}`, { employmentStatus: "LEAVE" }));
+    const r = bv(ok(await head.post("/work-templates/generate-all", { weekStart: "2028-04-24" })));
+    expect(r.skipped.length).toBeGreaterThan(0);
+    expect(r.skipped.every((s: J) => /nghỉ/.test(s.reason))).toBe(true);
+    ok(await it_.patch(`/employees/${bv2.employeeId}`, { employmentStatus: "ACTIVE" }));
+    const draft = ok(await head.post("/work-templates", tpl({ jobCode: "BAV.01", title: "Mã chưa duyệt", assigneeIds: [bv1.employeeId] })));
+    expect(draft.problems.some((x: string) => /BAV.01/.test(x))).toBe(true);
+    ok(await head.del(`/work-templates/${draft.id}`));
+  });
+
+  it("Giao việc tuần: một nút công bố nháp mọi nhóm; nhân viên nhận việc; bấm lại không còn gì để giao", async () => {
+    expect(code(await bv1.post("/work-plans/week", { weekStart: A1 }))).toBe("403 PERMISSION_DENIED");
+    const w: J = ok(await head.get(`/work-plans/week?weekStart=${A1}`));
+    expect(w.groups.find((g: J) => g.departmentId === dept.BV)).toMatchObject({ drafts: 4, published: 0 });
+    const r: J = ok(await head.post("/work-plans/week", { weekStart: A1 }));
+    expect(r.results.find((x: J) => x.department === "Bảo vệ")).toMatchObject({ published: 4, error: null });
+    expect(ok(await bv1.get(`/week?weekStart=${A1}`)).planned).toHaveLength(3);
+    expect(code(await head.post("/work-plans/week", { weekStart: A1 }))).toBe("409 NOTHING_TO_PUBLISH");
+  });
+
+  it("mọi nhóm được tự đề xuất việc phát sinh", async () => {
+    const p = ok(await bv1.post("/proposals", { weekStart: A2, jobCode: "BAV.03", title: "Tuần tra thêm khu kho", expectedOutput: "Sổ tuần tra khu kho", dueDate: addDays(A2, 4), reason: "Kho nhận hàng ban đêm" }));
+    expect(p.status).toBe("SUBMITTED");
   });
 });
 

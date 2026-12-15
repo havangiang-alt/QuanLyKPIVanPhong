@@ -30,7 +30,7 @@ const groups = (me: Me): { title: string; items: Item[] }[] => {
       items: [
         ...(manage ? [] : [{ href: "/week", label: "Công việc tuần", icon: CalendarDays }]),
         { href: "/my/tasks", label: "Việc của tôi", icon: ListTodo },
-        ...(me.planningMode === "PROPOSAL" && !manage ? [{ href: "/proposals", label: "Đề xuất của tôi", icon: Lightbulb }] : []),
+        ...(me.employeeId && !manage ? [{ href: "/proposals", label: "Đề xuất của tôi", icon: Lightbulb }] : []),
         { href: "/my/kpi", label: "KPI của tôi", icon: ChartColumn },
         { href: "/my/appeals", label: "Khiếu nại của tôi", icon: MessageSquareWarning },
       ],
@@ -44,7 +44,7 @@ const groups = (me: Me): { title: string; items: Item[] }[] => {
         { href: "/proposals", label: "Đề xuất của nhân viên", icon: Lightbulb },
         { href: "/workload", label: "Điều phối tải việc", icon: Users },
         { href: "/tasks", label: "Danh sách công việc", icon: ClipboardList },
-        { href: "/work-templates", label: "Việc định kỳ", icon: Repeat2 },
+        { href: "/work-templates", label: "Lịch việc lặp lại", icon: Repeat2 },
         { href: "/reviews/queue", label: "Chờ nghiệm thu", icon: ClipboardCheck },
         { href: "/appeals/manage", label: "Xử lý khiếu nại", icon: Scale },
       ],

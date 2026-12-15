@@ -8,7 +8,6 @@ import { Tag } from "@/components/app/status";
 import { call, type Res, useApi } from "@/lib/client";
 import type { listUsers } from "@/server/services/org";
 
-const MODE: Record<string, string> = { PROPOSAL: "Nhân viên đề xuất", RECURRING: "Theo lịch định kỳ" };
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
 export default function Departments() {
@@ -27,12 +26,11 @@ export default function Departments() {
           cols={[
             { key: "n", header: "Bộ phận", mobile: "title", sort: (d) => d.sortOrder, cell: (d) => <><span className="font-medium">{d.name}</span> <span className="text-muted-foreground">{d.code}</span></> },
             { key: "p", header: "Chức danh", cell: (d) => d.positions.join(", ") || "—" },
-            { key: "m", header: "Lập kế hoạch tuần", cell: (d) => MODE[d.planningMode] },
             { key: "l", header: "Phụ trách", cell: (d) => leads(d.id) || <span className="text-muted-foreground">chưa gán</span> },
             { key: "s", header: "Trạng thái", cell: (d) => (d.isActive ? <Tag tone="good" icon={CheckCircle2}>Đang dùng</Tag> : <Tag icon={Archive}>Ngừng sử dụng</Tag>) },
             { key: "x", header: "Thao tác", mobile: "bare", cell: (d) => (
               <div className="flex flex-wrap gap-2">
-                <FormDialog label="Sửa" icon={<Pencil />} title={`Sửa ${d.name}`} fields={[{ name: "name", label: "Tên bộ phận", required: true, value: d.name }, { name: "mode", label: "Lập kế hoạch tuần", type: "select", required: true, value: d.planningMode, options: Object.entries(MODE).map(([value, label]) => ({ value, label })) }, { name: "positions", label: "Chức danh (mỗi dòng một chức danh)", type: "textarea", rows: 6, value: d.positions.join("\n") }]} done="Đã cập nhật" onSubmit={(v) => call("PATCH", `/departments/${d.id}`, { name: str(v.name), planningMode: str(v.mode), positions: lines(str(v.positions)) })} />
+                <FormDialog label="Sửa" icon={<Pencil />} title={`Sửa ${d.name}`} fields={[{ name: "name", label: "Tên bộ phận", required: true, value: d.name }, { name: "positions", label: "Chức danh (mỗi dòng một chức danh)", type: "textarea", rows: 6, value: d.positions.join("\n") }]} done="Đã cập nhật" onSubmit={(v) => call("PATCH", `/departments/${d.id}`, { name: str(v.name), positions: lines(str(v.positions)) })} />
                 <FormDialog label={d.isActive ? "Ngừng sử dụng" : "Dùng lại"} icon={d.isActive ? <Archive /> : <ArchiveRestore />} danger={d.isActive} title={d.isActive ? `Ngừng sử dụng ${d.name}?` : `Dùng lại ${d.name}?`} description={d.isActive ? "Không giao việc mới cho bộ phận này. Dữ liệu cũ được giữ nguyên." : undefined} submit={d.isActive ? "Ngừng sử dụng" : "Dùng lại"} done="Đã cập nhật" onSubmit={() => call("PATCH", `/departments/${d.id}`, { isActive: !d.isActive })} />
               </div>
             ) },

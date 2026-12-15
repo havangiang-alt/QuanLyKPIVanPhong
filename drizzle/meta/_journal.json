@@ -36,6 +36,13 @@
       "when": 1797303559638,
       "tag": "0004_stored_files",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797318462345,
+      "tag": "0005_recurring_templates",
+      "breakpoints": true
     }
   ]
 }

@@ -112,7 +112,7 @@ export async function listCatalog(ctx: Ctx, q: z.output<typeof zCatalogQuery>) {
   const month = q.month ?? vnMonth();
   // Nhân viên chỉ xem mã đang gắn với việc của mình; phụ trách/lãnh đạo/quản trị xem đủ danh mục chung
   let only: string[] | null = null;
-  // Nhân viên nhóm tự đề xuất kế hoạch được xem thêm mã đang hiệu lực của nhóm mình để lập đề xuất
+  // Nhân viên được xem thêm mã đang hiệu lực của nhóm mình để tự đề xuất việc
   if (!isStaff(u)) {
     const rows = u.employeeId
       ? await db
@@ -125,7 +125,6 @@ export async function listCatalog(ctx: Ctx, q: z.output<typeof zCatalogQuery>) {
       ? await db
           .select({ id: jobs.id })
           .from(jobs)
-          .innerJoin(departments, and(eq(departments.id, jobs.departmentId), eq(departments.planningMode, "PROPOSAL")))
           .where(and(eq(jobs.departmentId, u.employeeDepartmentId), eq(jobs.isArchived, false), sql`EXISTS (SELECT 1 FROM job_versions v WHERE v.job_id = ${jobs.id} AND v.approval_state = 'APPROVED')`))
       : [];
     only = [...new Set([...rows, ...own].map((r) => r.id))];

@@ -12,7 +12,6 @@ import {
   taskReviews,
   workPackages,
   workPlans,
-  workTemplates,
 } from "@/db/schema";
 import { PRIORITIES, TASK_STATUSES } from "@/domain/constants";
 import { fmtMonth } from "@/lib/labels";
@@ -80,7 +79,7 @@ async function findDuplicates(conn: Conn, i: { jobId: string; week: string; scop
 }
 
 /** Kiểm tra toàn bộ điều kiện giao việc và tính điểm. Dùng chung cho xem trước, lưu nháp, công bố. */
-async function composeTask(conn: Conn, ctx: Ctx, input: TaskInput, opt: { selfId?: string; preview?: boolean } = {}) {
+export async function composeTask(conn: Conn, ctx: Ctx, input: TaskInput, opt: { selfId?: string; preview?: boolean } = {}) {
   const [dept] = await conn.select().from(departments).where(eq(departments.code, input.departmentCode));
   if (!dept) throw notFound("Bộ phận");
   assertManageDept(ctx.user, dept.id);
@@ -235,13 +234,13 @@ export async function previewTask(ctx: Ctx, input: TaskInput, selfId?: string) {
 const weekLock = (tx: Conn, departmentId: string, week: string) =>
   tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`week:${departmentId}:${week}`}, 0))`);
 
-async function insertPackage(tx: Conn, ctx: Ctx, c: Awaited<ReturnType<typeof composeTask>>, extra: Partial<typeof workPackages.$inferInsert>) {
+export async function insertPackage(tx: Conn, ctx: Ctx, c: Awaited<ReturnType<typeof composeTask>>, extra: Partial<typeof workPackages.$inferInsert>) {
   const [p] = await tx.insert(workPackages).values({ ...c.values, ...extra, createdBy: ctx.user.id }).returning();
   await tx.insert(taskAssignments).values(c.parts.map((x) => ({ ...x, workPackageId: p!.id })));
   return p!;
 }
 
-async function notifyAssigned(tx: Conn, p: { id: string; title: string; dueAt: Date; priority: string }, employeeIds: string[]) {
+export async function notifyAssigned(tx: Conn, p: { id: string; title: string; dueAt: Date; priority: string }, employeeIds: string[]) {
   const urgent = p.priority === "URGENT";
   await notifyEmployees(tx, employeeIds, { type: "TASK_ASSIGNED", priority: urgent ? "URGENT" : "NORMAL", requiresConfirm: urgent, title: `${urgent ? "Việc khẩn" : "Việc mới"}: ${p.title}`, body: `Hạn ${vnDate(p.dueAt).split("-").reverse().join("/")}`, url: `/my/tasks/${p.id}`, dedupeKey: `assigned:${p.id}` });
 }
@@ -456,7 +455,7 @@ export async function publishPlan(ctx: Ctx, id: string) {
 }
 
 /** Gom các lỗi nghiệp vụ theo từng việc để báo lại thay vì dừng cả lô. */
-async function tryEach<T extends { title: string }>(list: T[], run: (x: T) => Promise<void>) {
+export async function tryEach<T extends { title: string }>(list: T[], run: (x: T) => Promise<void>) {
   const skipped: { title: string; reason: string }[] = [];
   let created = 0;
   for (const x of list) {
@@ -472,7 +471,7 @@ async function tryEach<T extends { title: string }>(list: T[], run: (x: T) => Pr
   return { created, skipped };
 }
 
-async function draftPlan(tx: Conn, ctx: Ctx, departmentId: string, weekStart: string) {
+export async function draftPlan(tx: Conn, ctx: Ctx, departmentId: string, weekStart: string) {
   await weekLock(tx, departmentId, weekStart);
   const [plan] = await tx.select().from(workPlans).where(and(eq(workPlans.departmentId, departmentId), eq(workPlans.weekStart, weekStart)));
   if (plan?.status === "PUBLISHED") throw conflict("PLAN_PUBLISHED", "Tuần đích đã công bố kế hoạch.");
@@ -497,113 +496,6 @@ export async function clonePlan(ctx: Ctx, id: string, weekStart: string) {
     });
     await audit(tx, ctx, { entity: "work_plan", entityId: plan.id, departmentId: src.departmentId, action: "CLONE", new: { from: src.weekStart, to: weekStart, created: result.created } });
     return { id: plan.id, ...result };
-  });
-}
-
-/* ---------- Mẫu việc định kỳ ---------- */
-export const zTemplate = z
-  .object({
-    departmentId: z.guid(),
-    jobCode: z.string().min(1),
-    title: zText(3, 400),
-    expectedOutput: zText(3, 4000),
-    checklist: z.array(zText(1, 500)).max(30).default([]),
-    unitQuantity: zDecimal.default("1"),
-    scaleFactor: zDecimal.default("1"),
-    scaleReason: zOptText(1000),
-    scopeKey: zOptText(250),
-    startWeekday: z.coerce.number().int().min(1).max(7),
-    dueWeekday: z.coerce.number().int().min(1).max(7),
-    evidenceRequired: z.boolean().default(false),
-    assigneeIds: z.array(z.guid()).min(1).max(50),
-  })
-  .refine((t) => t.dueWeekday >= t.startWeekday, "Ngày hạn phải từ ngày bắt đầu trở đi");
-export const zGenerate = z.object({ departmentId: z.guid(), weekStart: zWeek, templateIds: z.array(z.guid()).optional() });
-
-export async function listTemplates(ctx: Ctx, departmentId?: string) {
-  if (departmentId) assertReadDept(ctx.user, departmentId);
-  const scope = departmentId ? [departmentId] : readableDeptIds(ctx.user);
-  if (scope && !scope.length) throw scopeDenied();
-  const db = getDb();
-  const rows = await db
-    .select({ t: workTemplates, jobCode: jobs.code, departmentName: departments.name, departmentCode: departments.code })
-    .from(workTemplates)
-    .innerJoin(jobs, eq(jobs.id, workTemplates.jobId))
-    .innerJoin(departments, eq(departments.id, workTemplates.departmentId))
-    .where(and(eq(workTemplates.isActive, true), scope ? inArray(workTemplates.departmentId, scope) : undefined))
-    .orderBy(departments.sortOrder, workTemplates.createdAt);
-  const ids = [...new Set(rows.flatMap((r) => r.t.assigneeIds))];
-  const names = ids.length ? await db.select({ id: employees.id, name: employees.fullName }).from(employees).where(inArray(employees.id, ids)) : [];
-  return rows.map((r) => ({ ...r.t, jobCode: r.jobCode, departmentName: r.departmentName, departmentCode: r.departmentCode, assignees: r.t.assigneeIds.map((i) => names.find((n) => n.id === i)?.name ?? "?") }));
-}
-
-export async function createTemplate(ctx: Ctx, input: z.output<typeof zTemplate>) {
-  assertManageDept(ctx.user, input.departmentId);
-  return getDb().transaction(async (tx) => {
-    const { jobCode, ...rest } = input;
-    const [job] = await tx.select().from(jobs).where(and(eq(jobs.code, jobCode), eq(jobs.departmentId, input.departmentId)));
-    if (!job) throw invalid("JOB_DEPARTMENT_MISMATCH", "Mã công việc không thuộc bộ phận.");
-    const n = await tx.$count(employees, and(inArray(employees.id, input.assigneeIds), eq(employees.departmentId, input.departmentId)));
-    if (n !== new Set(input.assigneeIds).size) throw scopeDenied();
-    const [t] = await tx.insert(workTemplates).values({ ...rest, jobId: job.id, createdBy: ctx.user.id }).returning();
-    await audit(tx, ctx, { entity: "work_template", entityId: t!.id, departmentId: input.departmentId, action: "CREATE", new: { jobCode, title: input.title } });
-    return t;
-  });
-}
-
-export async function disableTemplate(ctx: Ctx, id: string) {
-  return getDb().transaction(async (tx) => {
-    const [t] = await tx.select().from(workTemplates).where(eq(workTemplates.id, id));
-    if (!t || !canReadDept(ctx.user, t.departmentId)) throw notFound("Mẫu việc");
-    await tx.update(workTemplates).set({ isActive: false }).where(eq(workTemplates.id, id));
-    await audit(tx, ctx, { entity: "work_template", entityId: id, departmentId: t.departmentId, action: "DISABLE", old: { title: t.title } });
-  });
-}
-
-/** Sinh việc nháp từ mẫu cho một tuần. Chạy lại không sinh trùng. */
-export async function generateFromTemplates(ctx: Ctx, input: z.output<typeof zGenerate>) {
-  assertManageDept(ctx.user, input.departmentId);
-  return getDb().transaction(async (tx) => {
-    const [dept] = await tx.select().from(departments).where(eq(departments.id, input.departmentId));
-    if (!dept) throw notFound("Bộ phận");
-    const plan = await draftPlan(tx, ctx, dept.id, input.weekStart);
-    const done = (await tx.select({ t: workPackages.templateId }).from(workPackages).where(and(eq(workPackages.departmentId, dept.id), eq(workPackages.workWeekStart, input.weekStart), ne(workPackages.status, "DA_HUY")))).map((x) => x.t);
-    const list = await tx
-      .select({ t: workTemplates, jobCode: jobs.code })
-      .from(workTemplates)
-      .innerJoin(jobs, eq(jobs.id, workTemplates.jobId))
-      .where(and(eq(workTemplates.departmentId, dept.id), eq(workTemplates.isActive, true), input.templateIds?.length ? inArray(workTemplates.id, input.templateIds) : undefined))
-      .orderBy(workTemplates.createdAt);
-    const todo = list.filter((x) => !done.includes(x.t.id));
-    const result = await tryEach(
-      todo.map((x) => ({ ...x, title: x.t.title })),
-      async ({ t, jobCode }) => {
-        const c = await composeTask(tx, ctx, {
-          departmentCode: dept.code,
-          workWeekStart: input.weekStart,
-          jobCode,
-          title: t.title,
-          expectedOutput: t.expectedOutput,
-          checklist: t.checklist,
-          managerNotes: null,
-          startAt: fromVn(addDays(input.weekStart, t.startWeekday - 1), "08:00").toISOString(),
-          dueAt: fromVn(addDays(input.weekStart, t.dueWeekday - 1), "17:00").toISOString(),
-          unitQuantity: t.unitQuantity,
-          scaleFactor: t.scaleFactor,
-          scaleReason: t.scaleReason,
-          scopeKey: t.scopeKey,
-          priority: "NORMAL",
-          evidenceRequired: t.evidenceRequired,
-          assignees: t.assigneeIds.map((employeeId) => ({ employeeId })),
-          adHocReason: null,
-          duplicateReason: null,
-        });
-        await assertPeriodsWritable(tx, dept.id, c.parts.map((x) => x.employeeId), c.month);
-        await insertPackage(tx, ctx, c, { workPlanId: plan.id, templateId: t.id });
-      },
-    );
-    await audit(tx, ctx, { entity: "work_plan", entityId: plan.id, departmentId: dept.id, action: "GENERATE", new: { weekStart: input.weekStart, created: result.created } });
-    return { id: plan.id, ...result, alreadyExists: list.length - todo.length };
   });
 }
 

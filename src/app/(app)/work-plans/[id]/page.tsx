@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { addDays, vnDate } from "@/domain/time";
 import { call, qs, type Res, useApi } from "@/lib/client";
 import { fmt, fmtDate, fmtDateTime, fmtMonth } from "@/lib/labels";
-import type { clonePlan, generateFromTemplates, getPlan } from "@/server/services/tasks";
+import type { generateFromTemplates } from "@/server/services/recurring";
+import type { clonePlan, getPlan } from "@/server/services/tasks";
 
 type Plan = Res<typeof getPlan>;
 const DAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "CN"];

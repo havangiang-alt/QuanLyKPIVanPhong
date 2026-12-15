@@ -20,7 +20,8 @@ const { approveLock, createReport, previewMonth, submitReport } = await import("
 const { createEmployee, createUser, updateDepartment } = await import("../src/server/services/org");
 const { decideSetting, proposeSetting } = await import("../src/server/services/period");
 const { decidePolicy, decideTargets, proposeTarget } = await import("../src/server/services/policy");
-const { createTask, createTemplate, publishPlan, zTask } = await import("../src/server/services/tasks");
+const { createTask, publishPlan, zTask } = await import("../src/server/services/tasks");
+const { createTemplate } = await import("../src/server/services/recurring");
 const { createProposal, reportOverload } = await import("../src/server/services/coordination");
 const { addShiftLog, createShifts, handOver, receive } = await import("../src/server/services/shifts");
 const { createVehicle, createWeekTask, decideBooking, dispatchTrip, requestBooking, returnTrip } = await import("../src/server/services/vehicles");
@@ -358,7 +359,7 @@ async function main() {
 
   const desk = people.filter((p) => p.dept === "LT");
   for (const p of desk)
-    await createTemplate(manager.LT!, { departmentId: id("LT"), jobCode: "LET.01", title: `Trực quầy lễ tân – ca ${p.i + 1}`, expectedOutput: "Đủ số ca trực, có sổ bàn giao", checklist: ["Có mặt đúng ca", "Bàn giao sổ"], unitQuantity: "1", scaleFactor: "1", scaleReason: null, scopeKey: `Ca ${p.i + 1}`, startWeekday: 1, dueWeekday: 5, evidenceRequired: false, assigneeIds: [p.id] });
+    await createTemplate(manager.LT!, { departmentId: id("LT"), jobCode: "LET.01", title: `Trực quầy lễ tân – ca ${p.i + 1}`, expectedOutput: "Đủ số ca trực, có sổ bàn giao", checklist: ["Có mặt đúng ca", "Bàn giao sổ"], scaleFactor: "1", scaleReason: null, scopeKey: `Ca ${p.i + 1}`, startWeekday: 1, dueWeekday: 5, evidenceRequired: false, assigneeIds: [p.id], recurrence: "WEEKLY" });
 
   const count = {
     employees: await db.$count(employees),

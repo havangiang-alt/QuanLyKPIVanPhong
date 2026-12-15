@@ -41,6 +41,14 @@ Tài liệu: [GAP](KPI7_GAP_ANALYSIS.md) · [quyết định kỹ thuật](KPI7_
 
 Một số ca cũ được sửa kỳ vọng vì quy định đổi: IT không còn duyệt thay, số nhóm 5 → 7, quy chế cũ không duyệt mới, bản báo cáo bị thay thế vẫn tải được, dự thảo phải duyệt lại.
 
+## 3b. Bổ sung 15/12/2026: giao việc tự động theo lịch lặp lại
+
+- Service mới `src/server/services/recurring.ts`: lịch việc theo từng người, chu kỳ hằng tuần / 2 tuần / hằng tháng, việc chung chia điểm đều hoặc theo tỷ lệ, sao chép lịch, tạo nháp cả tuần cho mọi nhóm, giao việc cả tuần bằng một lệnh.
+- Migration `drizzle/0005_recurring_templates.sql` (chỉ thêm cột: `shares`, `recurrence`, `anchor_week`, `updated_at` và ràng buộc kiểm tra). Mẫu cũ mặc định "Hằng tuần", chia đều.
+- API: `GET/POST /work-templates`, `PATCH/DELETE /work-templates/{id}`, `POST /work-templates/copy`, `POST /work-templates/generate-all`, `GET/POST /work-plans/week`.
+- Màn hình "Lịch việc lặp lại" thay "Việc định kỳ". Nhân viên mọi nhóm được tự đề xuất việc (bỏ giới hạn 3 nhóm).
+- Kiểm thử: 7 ca tích hợp mới (không tạo trùng, chu kỳ 2 tuần/tháng, chia 60/40, người nghỉ bị bỏ qua, giao cả tuần, đề xuất mọi nhóm) và 1 ca giao diện.
+
 ## 4. Chưa làm hoặc chưa kiểm chứng
 
 - MFA và SSO: chưa có (OPEN-11).

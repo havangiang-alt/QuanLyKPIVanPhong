@@ -20,7 +20,7 @@ export default function Proposals() {
   return (
     <>
       <PageHeader title={manage ? "Đề xuất của nhân viên" : "Đề xuất của tôi"} description="Áp dụng cho nhóm Hành chính, Nhân sự và Lái xe. Việc chỉ được giao và tính điểm sau khi trưởng phòng duyệt.">
-        {!manage && me.planningMode === "PROPOSAL" && <ProposalForm week={thisWeek()} />}
+        {!manage && me.employeeId && <ProposalForm week={thisWeek()} />}
       </PageHeader>
       <FilterBar>
         <Pick label="Tình trạng" value={f.status} onChange={(status) => set({ status })} all="Tất cả" options={Object.entries(PROPOSAL).map(([value, label]) => ({ value, label }))} />

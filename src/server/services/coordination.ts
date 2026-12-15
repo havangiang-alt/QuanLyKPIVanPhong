@@ -90,7 +90,6 @@ export async function createProposal(ctx: Ctx, input: z.output<typeof zProposal>
   if (input.dueDate < input.weekStart) throw invalid("INVALID_DATES", "Thời hạn phải từ đầu tuần đã chọn trở đi.");
   return getDb().transaction(async (tx) => {
     const [d] = await tx.select().from(departments).where(eq(departments.id, ctx.user.employeeDepartmentId!));
-    if (d!.planningMode !== "PROPOSAL") throw conflict("PROPOSAL_NOT_USED", `Nhóm ${d!.name} nhận việc theo lịch định kỳ. Việc phát sinh do trưởng phòng giao.`);
     const [job] = await tx.select().from(jobs).where(eq(jobs.code, input.jobCode));
     if (!job || job.departmentId !== d!.id || job.isArchived) throw invalid("JOB_DEPARTMENT_MISMATCH", "Mã công việc không thuộc nhóm của anh/chị hoặc đã ngừng dùng.");
     const { weekStart, ...payload } = input;

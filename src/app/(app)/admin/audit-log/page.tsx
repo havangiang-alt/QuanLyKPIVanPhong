@@ -9,7 +9,7 @@ import { fmtDateTime } from "@/lib/labels";
 import type { listAudit } from "@/server/services/overview";
 
 const ENTITY: Record<string, string> = {
-  task: "Công việc", review: "Nghiệm thu", work_plan: "Kế hoạch tuần", work_template: "Việc định kỳ", monthly_report: "KPI tháng", appeal: "Khiếu nại", exception: "Ngoại lệ", adjustment: "Điểm cộng/trừ",
+  task: "Công việc", review: "Nghiệm thu", work_plan: "Kế hoạch tuần", work_template: "Việc lặp lại", monthly_report: "KPI tháng", appeal: "Khiếu nại", exception: "Ngoại lệ", adjustment: "Điểm cộng/trừ",
   target: "Điểm tối thiểu", target_default: "Mức mặc định", policy: "Chính sách KPI", job: "Danh mục", employee: "Nhân sự", user: "Tài khoản", department: "Bộ phận", setting: "Thiết lập", seed: "Nạp dữ liệu",
 };
 const ACTION: Record<string, string> = {
