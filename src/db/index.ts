@@ -7,7 +7,7 @@ type Db = NodePgDatabase<typeof schema>;
 const g = globalThis as unknown as { __kpiPool?: Pool; __kpiDb?: Db };
 
 export function getPool(): Pool {
-  return (g.__kpiPool ??= new Pool({ connectionString: env.databaseUrl, max: 15, idleTimeoutMillis: 30_000 }));
+  return (g.__kpiPool ??= new Pool({ connectionString: env.databaseUrl, max: env.poolMax, idleTimeoutMillis: 30_000 }));
 }
 
 export function getDb(): Db {

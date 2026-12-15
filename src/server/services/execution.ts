@@ -1,6 +1,5 @@
 /** Tiến độ, minh chứng, nộp kết quả, nghiệm thu, hủy, mở lại, đổi hạn. */
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -25,12 +24,12 @@ import { CANCEL_KINDS, type TaskStatus, TASK_STATUSES } from "@/domain/constants
 import { assertCriteria, awardedPoints, Decimal } from "@/domain/kpi";
 import { performanceMonthOf, vnDate } from "@/domain/time";
 import { aggregateStatus, allowedTransitions, CANCELLABLE, findTransition } from "@/domain/transitions";
-import { env } from "@/lib/env";
 import { AUTO_ACCEPT_LABEL } from "@/lib/labels";
 import { conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import { zDate, zDateTime, zDecimal, zOptText, zText } from "../api";
 import { audit, notifyEmployees, notifyManagers, notifyRole } from "../audit";
 import { approvalReason, assertApprover, assertNotSelf, canReadDept, isApprover, managesDept, readableDeptIds } from "../authz";
+import { loadFile, saveFile } from "../files";
 import { type Ctx, sha256 } from "../session";
 import { assertPeriodsWritable, getSettings } from "./period";
 import { taskRows } from "./tasks";
@@ -257,7 +256,7 @@ const extOf = (name: string) => {
   const e = name.split(".").pop()?.toLowerCase() ?? "";
   return e === "jpeg" ? "jpg" : e;
 };
-const storagePath = (key: string) => path.join(path.resolve(env.uploadDir), "evidence", key);
+const storageKey = (key: string) => `evidence/${key}`;
 
 export const zUploadIntent = z.object({ assignmentId: z.guid(), fileName: zText(3, 300), byteSize: z.number().int().positive() });
 
@@ -297,15 +296,13 @@ export async function storeUpload(ctx: Ctx, id: string, body: ReadableStream<Uin
     }
   const buf = Buffer.concat(chunks);
   if (buf.length !== f.byteSize) throw invalid("FILE_SIZE_MISMATCH", "Tệp tải lên chưa đầy đủ. Vui lòng thử lại.");
-  const dest = storagePath(f.objectKey);
-  await mkdir(path.dirname(dest), { recursive: true });
-  await writeFile(dest, buf, { mode: 0o600 });
+  await saveFile(storageKey(f.objectKey), buf);
 }
 
 /** Xác minh lại tệp sau khi tải: loại thực tế phải khớp phần mở rộng. */
 export async function completeUpload(ctx: Ctx, id: string) {
   const f = await pendingFile(ctx, id);
-  const buf = await readFile(storagePath(f.objectKey)).catch(() => null);
+  const buf = await loadFile(storageKey(f.objectKey));
   if (!buf || buf.length !== f.byteSize) throw invalid("FILE_SIZE_MISMATCH", "Chưa nhận được nội dung tệp.");
   if (!FILE_TYPES[extOf(f.originalName)]?.check(buf)) throw invalid("FILE_CONTENT_MISMATCH", "Nội dung tệp không đúng định dạng.");
   return getDb().transaction(async (tx) => {
@@ -327,7 +324,7 @@ export async function readEvidence(ctx: Ctx, id: string) {
   if (!r) throw notFound("Tệp");
   if (r.employeeId !== ctx.user.employeeId && !canReadDept(ctx.user, r.departmentId))
     throw forbidden("Anh/chị không có quyền xem tệp minh chứng này.", "EVIDENCE_ACCESS_DENIED");
-  return { name: r.f.originalName, mediaType: r.f.mediaType, data: await readFile(storagePath(r.f.objectKey)) };
+  return { name: r.f.originalName, mediaType: r.f.mediaType, data: (await loadFile(storageKey(r.f.objectKey))) ?? Buffer.alloc(0) };
 }
 
 /* ---------- Nghiệm thu ---------- */

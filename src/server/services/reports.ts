@@ -1,6 +1,4 @@
 /** Xuất bảng KPI chính thức (chỉ kỳ đã khóa) và các báo cáo quản trị. */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import ExcelJS from "exceljs";
 import type { Content, TableCell } from "pdfmake/interfaces";
@@ -34,6 +32,7 @@ import {
 import { zDate, zMonth } from "../api";
 import { audit } from "../audit";
 import { assertReadDept, canReadDept, isAccountant, readableDeptIds } from "../authz";
+import { loadFile, saveFile } from "../files";
 import { addTable, type ExportFormat, type FileOut, MIME, page, renderPdf, renderTable, tableLayout, type TableData, th } from "../render";
 import { type Ctx, sha256 } from "../session";
 import { listAppeals } from "./disputes";
@@ -59,7 +58,6 @@ export async function exportReport(ctx: Ctx, id: string, format: ExportFormat): 
   const summary = !canReadDept(ctx.user, meta.d);
   const stored = summary ? `${format}-s` : format;
   const key = `reports/${payload.reportCode}-${reportHash.slice(0, 12)}${summary ? "-tonghop" : ""}.${format}`;
-  const file = path.join(path.resolve(env.uploadDir), key);
 
   // Xuất lại phải cho đúng tệp đã phát hành lần đầu
   const [first] = await db
@@ -68,12 +66,11 @@ export async function exportReport(ctx: Ctx, id: string, format: ExportFormat): 
     .where(and(eq(reportExports.reportVersionId, id), eq(reportExports.exportFormat, stored)))
     .orderBy(reportExports.exportedAt)
     .limit(1);
-  let data: Buffer | null = first ? await readFile(file).catch(() => null) : null;
+  let data: Buffer | null = first ? await loadFile(key) : null;
   if (data && sha256(data) !== first!.sha256) data = null;
   if (!data) {
     const made = await (format === "pdf" ? officialPdf(payload, reportHash, summary) : format === "xlsx" ? officialXlsx(payload, reportHash, summary) : officialCsv(payload, reportHash));
-    await mkdir(path.dirname(file), { recursive: true });
-    await writeFile(file, made, { mode: 0o600 });
+    await saveFile(key, made);
     data = made;
   }
   const fileHash = sha256(data);

@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
   bigint,
+  customType,
   boolean,
   char,
   check,
@@ -1188,5 +1189,14 @@ export const jobRuns = pgTable("job_runs", {
   id: id(),
   jobName: varchar({ length: 40 }).notNull(),
   result: jsonb().notNull(),
+  createdAt: createdAt(),
+});
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+/** Tệp lưu trong CSDL khi máy chủ không có ổ đĩa lâu dài (FILE_STORAGE=db). */
+export const storedFiles = pgTable("stored_files", {
+  key: text().primaryKey(),
+  data: bytea().notNull(),
+  byteSize: integer().notNull(),
   createdAt: createdAt(),
 });
