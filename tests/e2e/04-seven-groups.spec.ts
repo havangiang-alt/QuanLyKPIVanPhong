@@ -12,6 +12,8 @@ test("đề xuất của nhân viên Nhân sự → trưởng phòng duyệt", a
   await d.getByLabel("Tên việc cụ thể").fill("Đăng tin tuyển lái xe E2E");
   await d.getByLabel("Sản phẩm sẽ bàn giao").fill("Tin đã đăng đúng kênh, lưu liên kết");
   await expect(d.getByText("Điểm cơ bản 4")).toBeVisible();
+  await expect(d.getByLabel("Giờ kết thúc")).toHaveValue("17:30");
+  await d.getByLabel("Giờ bắt đầu").fill("9h");
   await nv.screenshot({ path: `${SHOTS}/20-de-xuat.png` });
   await d.getByRole("button", { name: "Gửi đề xuất" }).click();
   await expect(d).toBeHidden();
@@ -19,6 +21,8 @@ test("đề xuất của nhân viên Nhân sự → trưởng phòng duyệt", a
   const head = await login(browser, "truongphong.hc");
   await head.goto("/proposals");
   const row = head.getByRole("row", { name: /Đăng tin tuyển lái xe E2E/ });
+  await expect(row.getByText(/^Từ 09:00/)).toBeVisible();
+  await expect(row.getByText(/^Hạn 17:30/)).toBeVisible();
   await row.getByRole("button", { name: "Duyệt", exact: true }).click();
   await dialog(head, "Duyệt đề xuất");
   await expect(row).toHaveCount(0);

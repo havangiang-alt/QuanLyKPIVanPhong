@@ -43,6 +43,14 @@ interface Kpi7Catalog {
   new_jobs: { department_code: string; code: string; category: string; name: string; deliverable: string; complexity: number; acceptance: string; scale_unit: string; evidence_guidance: string; exclusions: string; grade_guide: Record<string, string>; blocks_full: string }[];
   review_64: { code: string; clarify: string; risk: string; suggestion: string }[];
 }
+/** Mã chủ doanh nghiệp quyết định bổ sung và dùng chính thức ngay. */
+type OwnerAdditions = {
+  note: string;
+  decided_on: string;
+  effective_from_month: string;
+  jobs: { department_code: string; code: string; category: string; name: string; deliverable: string; unit: string; complexity: number; acceptance: string; evidence_guidance: string; exclusions: string; grade_guide: Record<"0" | "50" | "70" | "100", string> }[];
+};
+
 const NEW_GROUPS = [
   { code: "NS", name: "Nhân sự" },
   { code: "LX", name: "Lái xe" },
@@ -59,6 +67,7 @@ export async function seedReference(opts: { withEmployees: boolean; dryRun?: boo
   const source = json<SourceJob[]>("public/jobs_64.json");
   const policy = json<SourcePolicy>("public/kpi_policy_draft.json");
   const kpi7 = json<Kpi7Catalog>("public/kpi7_catalog.json");
+  const owner = json<OwnerAdditions>("public/owner_additions.json");
   const codes = new Set(source.map((j) => j.code));
   if (kpi7.new_jobs.length !== 24 || kpi7.review_64.length !== 64 || kpi7.status !== "DRAFT_REVIEW") throw new Error("Danh mục 7 nhóm không đúng 24 mã đề xuất / 64 mã rà soát. Dừng, không ghi gì.");
   if (depts.length !== 5 || source.length !== 64 || codes.size !== 64 || source.filter((j) => j.policy_approved).length !== 26)
@@ -149,6 +158,33 @@ export async function seedReference(opts: { withEmployees: boolean; dryRun?: boo
           await tx.insert(jobVersions).values({ ...last, ...fresh, versionNo: last.versionNo + 1, approvalState: "DRAFT", reviewNote, changeReason: "Rà soát lại theo quy tắc 7 nhóm" });
           n.reviews++;
         }
+      }
+      // Mã bổ sung theo quyết định trực tiếp của chủ doanh nghiệp: duyệt sẵn, có audit ghi rõ căn cứ
+      for (const j of owner.jobs) {
+        const [job] = await tx.insert(jobs).values({ code: j.code, departmentId: ids.get(j.department_code)!, category: j.category, sourceOrder: 200 + owner.jobs.indexOf(j) }).onConflictDoNothing({ target: jobs.code }).returning();
+        if (!job) continue;
+        n.jobs++;
+        await tx.insert(jobVersions).values({
+          jobId: job.id,
+          versionNo: 1,
+          name: j.name,
+          componentDescription: j.deliverable,
+          unit: j.unit,
+          complexity: j.complexity,
+          acceptanceCriteria: j.acceptance,
+          evidenceGuide: j.evidence_guidance,
+          exclusions: j.exclusions,
+          sourceStatus: `Bổ sung theo quyết định chủ doanh nghiệp ngày ${owner.decided_on}`,
+          scopeConfirmed: true,
+          ruleset: "KPI7",
+          scaleUnit: j.unit,
+          gradeGuide: j.grade_guide,
+          approvalState: "APPROVED",
+          effectiveFromMonth: owner.effective_from_month,
+          approvedAt: new Date(),
+          changeReason: owner.note,
+        });
+        await audit(tx, null, { entity: "job", entityId: job.id, departmentId: job.departmentId, action: "APPROVE", new: { code: j.code, versionNo: 1, complexity: j.complexity, effectiveMonth: owner.effective_from_month }, reason: owner.note });
       }
       if (!(await tx.$count(kpiPolicies, eq(kpiPolicies.calcMode, "KPI7")))) {
         const [last] = await tx.select({ v: max(kpiPolicies.versionNo) }).from(kpiPolicies);

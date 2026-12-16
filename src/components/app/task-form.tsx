@@ -66,7 +66,7 @@ export function TaskForm({ dept, week, edit }: { dept: string | null; week: stri
           startDate: w0,
           startTime: "08:00",
           dueDate: addDays(w0, 4),
-          dueTime: "17:00",
+          dueTime: "17:30",
           units: "1",
           scale: "1",
           scaleReason: "",

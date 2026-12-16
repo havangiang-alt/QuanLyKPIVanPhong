@@ -119,7 +119,7 @@ function Replan({ e, week, overloadId }: { e: Row; week: string; overloadId: str
       description="Hạn cũ, hạn mới và lý do được lưu chung một quyết định. Nhân viên không bị trừ điểm vì hạn đã được gia hạn."
       fields={[
         { name: "tasks", label: "Việc được giãn hạn", type: "checks", required: true, options: e.openTasks.map((t) => ({ value: t.id, label: `${t.title} (hạn ${fmtDateTime(t.dueAt)})` })) },
-        { name: "due", label: "Hạn mới", type: "datetime-local", required: true, value: `${addDays(week, 11)}T17:00` },
+        { name: "due", label: "Hạn mới", type: "datetime-local", required: true, value: `${addDays(week, 11)}T17:30` },
         { name: "reason", label: "Lý do", type: "textarea", required: true },
       ]}
       submit="Giãn hạn"

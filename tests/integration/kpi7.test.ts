@@ -260,6 +260,38 @@ describe("Tuần ba khu vực, đề xuất, điều phối", () => {
     expect(ok(await hc1.get("/proposals")).items).toHaveLength(0);
   });
 
+  it("đề xuất có giờ bắt đầu/kết thúc: việc được duyệt giữ đúng giờ; kết thúc trước bắt đầu bị chặn", async () => {
+    const p = { weekStart: W2, jobCode: "NS.01", title: "Họp rà soát hồ sơ tuyển dụng", expectedOutput: "Biên bản họp", startDate: W2, startTime: "09:30", dueDate: W2, dueTime: "11:00", scopeKey: "Họp rà soát" };
+    expect(code(await ns1.post("/proposals", { ...p, dueTime: "09:00" }))).toBe("422 INVALID_DATES");
+    expect(code(await ns1.post("/proposals", { ...p, dueTime: "9h" }))).toBe("400 INVALID_INPUT");
+    const r = ok(await ns1.post("/proposals", p));
+    const d = ok(await head.post(`/proposals/${r.id}/decide`, { approve: true, note: "Đồng ý" }));
+    const t = ok(await head.get(`/tasks/${d.taskId}`));
+    expect([new Date(t.startAt).toISOString(), new Date(t.dueAt).toISOString()]).toEqual([new Date(`${W2}T09:30:00+07:00`).toISOString(), new Date(`${W2}T11:00:00+07:00`).toISOString()]);
+  });
+
+  it("HC03.05 Trực thay lễ tân: mã bổ sung theo quyết định chủ doanh nghiệp, độ phức tạp 1, dùng chính thức ngay", async () => {
+    const hcJobs = ok(await head.get("/catalog?departmentCode=HC&month=2028-03")).items as J[];
+    const j = hcJobs.find((x) => x.code === "HC03.05")!;
+    expect([j.name, j.complexity, j.officialEnabled, j.ruleset]).toEqual(["Trực thay lễ tân", 1, true, "KPI7"]);
+  });
+
+  it("trực thay lễ tân theo giờ thực tế vẫn làm thêm việc trùng giờ; nhiều lượt trong tuần; chỉ chặn trùng hẳn trong cùng ngày", async () => {
+    // Tuần riêng ở tháng khác để không ảnh hưởng số liệu tháng của các kịch bản sau
+    const wk = addDays(W2, 84), d1 = wk, d2 = addDays(wk, 1);
+    const duty = (day: string) => ({ departmentCode: "HC", workWeekStart: wk, jobCode: "HC03.05", title: "Trực thay lễ tân", expectedOutput: "Sổ trực", startAt: at(day, "13:15"), dueAt: at(day, "16:40"), scaleFactor: "1", assignees: [{ employeeId: hc2.employeeId }], adHocReason: "Lễ tân nghỉ đột xuất" });
+    const a = ok(await head.post("/tasks", duty(d1)));
+    ok(await head.post("/tasks", duty(d2)));
+    // Lượt trực thứ hai cùng ngày, giờ khác
+    ok(await head.post("/tasks", { ...duty(d1), startAt: at(d1, "07:30"), dueAt: at(d1, "08:30") }));
+    expect(code(await head.post("/tasks", duty(d1)))).toBe("409 DUPLICATE_SHIFT_ASSIGNMENT");
+    // Việc khác cùng ngày, trùng khung giờ trực
+    ok(await head.post("/tasks", { ...duty(d1), jobCode: "SK.02", title: "Soạn kịch bản họp", expectedOutput: "Kịch bản", startAt: at(d1, "14:00"), dueAt: at(d1, "15:00") }));
+    ok(await head.post("/tasks", { ...duty(d1), jobCode: "SK.02", title: "Soạn kịch bản sự kiện", expectedOutput: "Kịch bản", startAt: at(d1, "09:00"), dueAt: at(d1, "11:00") }));
+    const t = ok(await head.get(`/tasks/${a.id}`));
+    expect(Number(t.totalPoints)).toBe(2);
+  });
+
   it("UT-040 việc khẩn: cùng một quyết định đổi hạn và ưu tiên việc khác, lưu trước/sau, có xác nhận", async () => {
     const other = await give([ns1], { departmentCode: "NS", jobCode: "NS.01", workWeekStart: W2, startAt: at(W2, "08:00"), dueAt: at("2028-03-15"), title: "Rà soát hồ sơ" });
     const urgent = await give([ns1], { departmentCode: "NS", jobCode: "NS.01", workWeekStart: W2, startAt: at(W2, "08:00"), dueAt: at("2028-03-14"), priority: "URGENT", title: "Hồ sơ khẩn" });
@@ -579,7 +611,7 @@ describe("Lịch việc lặp lại theo từng người và giao việc tuần"
     expect(code(await bv1.get(`/work-templates?departmentId=${dept.BV}`))).toMatch(/^40[34]/);
     const t = p1.templates.find((x: J) => x.title === "Tuần tra hằng tuần");
     ok(await head.patch(`/work-templates/${t.id}`, { ...tpl({ title: "Tuần tra hằng tuần", scopeKey: "Cổng chính", dueWeekday: 6, assigneeIds: [bv1.employeeId] }) }));
-    expect((await drafts(A1)).find((x) => x.templateId === t.id)!.dueAt).toEqual(fromVn(addDays(A1, 4), "17:00"));
+    expect((await drafts(A1)).find((x) => x.templateId === t.id)!.dueAt).toEqual(fromVn(addDays(A1, 4), "17:30"));
     expect(ok(await head.post("/work-templates/copy", { fromEmployeeId: bv1.employeeId, toEmployeeId: bv2.employeeId }))).toEqual({ copied: 2 });
     expect(code(await head.post("/work-templates/copy", { fromEmployeeId: bv1.employeeId, toEmployeeId: tv1.employeeId }))).toBe("422 EMPLOYEE_GROUP_MISMATCH");
   });

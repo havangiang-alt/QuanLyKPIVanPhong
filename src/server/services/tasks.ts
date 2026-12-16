@@ -72,7 +72,11 @@ export type TaskInput = z.output<typeof zTask>;
 
 const samePosition = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-async function findDuplicates(conn: Conn, i: { jobId: string; week: string; scopeKey: string | null; employeeIds: string[]; selfId?: string }) {
+/**
+ * Trùng đầu ra = cùng mã, cùng thời điểm bắt đầu, cùng ca/khu vực và cùng tên việc.
+ * Một người được làm nhiều việc trong ngày, kể cả trùng giờ (ghi như nhật ký công việc), và nhiều lượt cùng mã ở các giờ khác nhau.
+ */
+async function findDuplicates(conn: Conn, i: { jobId: string; week: string; startAt: Date; title: string; scopeKey: string | null; employeeIds: string[]; selfId?: string }) {
   const rows = await conn
     .select({ id: workPackages.id, title: workPackages.title, scopeKey: workPackages.scopeKey, employeeId: taskAssignments.employeeId, name: employees.fullName })
     .from(workPackages)
@@ -85,10 +89,12 @@ async function findDuplicates(conn: Conn, i: { jobId: string; week: string; scop
         ne(workPackages.status, "DA_HUY"),
         i.selfId ? ne(workPackages.id, i.selfId) : undefined,
         sql`lower(trim(coalesce(${workPackages.scopeKey}, ''))) = ${(i.scopeKey ?? "").trim().toLowerCase()}`,
+        eq(workPackages.startAt, i.startAt),
       ),
     );
+  const same = (t: string) => t.trim().toLowerCase().replace(/\s+/g, " ") === i.title.trim().toLowerCase().replace(/\s+/g, " ");
   return {
-    samePerson: rows.filter((r) => i.employeeIds.includes(r.employeeId)),
+    samePerson: rows.filter((r) => i.employeeIds.includes(r.employeeId) && same(r.title)),
     sameScope: i.scopeKey ? rows.filter((r) => !i.employeeIds.includes(r.employeeId)) : [],
   };
 }
@@ -161,11 +167,11 @@ export async function composeTask(conn: Conn, ctx: Ctx, input: TaskInput, opt: {
   }
   const alloc = allocatePoints(total, shares);
 
-  const dup = await findDuplicates(conn, { jobId: job.id, week: input.workWeekStart, scopeKey: input.scopeKey, employeeIds: ids, selfId: opt.selfId });
+  const dup = await findDuplicates(conn, { jobId: job.id, week: input.workWeekStart, startAt, title: input.title, scopeKey: input.scopeKey, employeeIds: ids, selfId: opt.selfId });
   if (dup.samePerson.length)
     throw conflict(
       "DUPLICATE_SHIFT_ASSIGNMENT",
-      `${dup.samePerson.map((d) => d.name).join(", ")} đã có việc mã ${job.code} cùng ca/khu vực trong tuần này. Nếu là đầu ra khác, ghi rõ ca/khu vực/yêu cầu để phân biệt.`,
+      `${dup.samePerson.map((d) => d.name).join(", ")} đã có việc “${input.title}” mã ${job.code} cùng ca/khu vực, cùng giờ bắt đầu. Nếu là đầu ra khác, đặt tên việc hoặc ghi ca/khu vực khác để phân biệt.`,
       dup.samePerson.map((d) => ({ taskId: d.id, title: d.title })),
     );
   if (dup.sameScope.length) {

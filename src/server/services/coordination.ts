@@ -69,6 +69,13 @@ export async function weekBoard(ctx: Ctx, q: z.output<typeof zBoard>) {
 }
 
 /* ---------- Đề xuất của nhân viên ---------- */
+const zHm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Giờ không hợp lệ (HH:mm)");
+/** Thời điểm bắt đầu/hạn của đề xuất, tính từ ngày + giờ nhân viên nhập. */
+function proposalTimes(weekStart: string, x: { startDate?: string; startTime?: string; dueDate: string; dueTime?: string }, dueDate = x.dueDate) {
+  const start = x.startDate && x.startDate >= weekStart && x.startDate <= addDays(weekStart, 6) ? x.startDate : weekStart;
+  return { startAt: fromVn(start, x.startTime ?? "08:00"), dueAt: fromVn(dueDate, x.dueTime ?? "17:30") };
+}
+
 export const zProposal = z.object({
   weekStart: zWeek,
   jobCode: z.string().min(1).max(30),
@@ -79,6 +86,9 @@ export const zProposal = z.object({
   scopeKey: zOptText(250),
   startDate: zDate.optional(),
   dueDate: zDate,
+  /** Giờ bắt đầu/kết thúc HH:mm; mặc định 08:00/17:30 */
+  startTime: zHm.optional(),
+  dueTime: zHm.optional(),
   note: zOptText(1000),
   /** Việc đã làm nhưng chưa kịp tạo (hạn đã qua) */
   backfillReason: zOptText(1000),
@@ -90,8 +100,9 @@ export async function createProposal(ctx: Ctx, input: z.output<typeof zProposal>
   const me = ctx.user.employeeId;
   if (!me) throw forbidden("Chỉ nhân viên có hồ sơ nhân sự mới đề xuất được công việc.");
   if (input.dueDate < input.weekStart) throw invalid("INVALID_DATES", "Thời hạn phải từ đầu tuần đã chọn trở đi.");
-  const start = input.startDate && input.startDate >= input.weekStart && input.startDate <= addDays(input.weekStart, 6) ? input.startDate : input.weekStart;
-  assertBackfill({ startAt: fromVn(start, "08:00").toISOString(), dueAt: fromVn(input.dueDate, "17:00").toISOString(), backfillReason: input.backfillReason });
+  const t = proposalTimes(input.weekStart, input);
+  if (t.dueAt <= t.startAt) throw invalid("INVALID_DATES", "Giờ kết thúc phải sau giờ bắt đầu.");
+  assertBackfill({ startAt: t.startAt.toISOString(), dueAt: t.dueAt.toISOString(), backfillReason: input.backfillReason });
   return getDb().transaction(async (tx) => {
     const [d] = await tx.select().from(departments).where(eq(departments.id, ctx.user.employeeDepartmentId!));
     const [job] = await tx.select().from(jobs).where(eq(jobs.code, input.jobCode));
@@ -148,7 +159,8 @@ export async function decideProposal(ctx: Ctx, id: string, input: z.output<typeo
     if (input.approve) {
       const [d] = await tx.select().from(departments).where(eq(departments.id, p.departmentId));
       const x = zProposal.omit({ weekStart: true }).parse(p.payload);
-      const start = x.startDate && x.startDate >= p.weekStart && x.startDate <= addDays(p.weekStart, 6) ? x.startDate : p.weekStart;
+      const t = proposalTimes(p.weekStart, x, input.dueDate ?? x.dueDate);
+      if (t.dueAt <= t.startAt) throw invalid("INVALID_DATES", "Hạn mới phải sau thời điểm bắt đầu.");
       const task = zTask.parse({
         departmentCode: d!.code,
         workWeekStart: p.weekStart,
@@ -159,11 +171,11 @@ export async function decideProposal(ctx: Ctx, id: string, input: z.output<typeo
         scaleFactor: input.scaleFactor ?? x.scaleFactor,
         scaleReason: x.scaleReason,
         scopeKey: x.scopeKey,
-        startAt: fromVn(start, "08:00").toISOString(),
-        dueAt: fromVn(input.dueDate ?? x.dueDate, "17:00").toISOString(),
+        startAt: t.startAt.toISOString(),
+        dueAt: t.dueAt.toISOString(),
         assignees: [{ employeeId: p.employeeId }],
         // Duyệt muộn khi hạn đã qua: vẫn là việc nhân viên đã làm, ghi nhận bổ sung
-        backfillReason: x.backfillReason ?? (fromVn(input.dueDate ?? x.dueDate, "17:00") < new Date() ? `Đề xuất được duyệt sau hạn: ${x.title}` : null),
+        backfillReason: x.backfillReason ?? (t.dueAt < new Date() ? `Đề xuất được duyệt sau hạn: ${x.title}` : null),
       });
       const [plan] = (await tx.execute<{ status: string }>(sql`SELECT status FROM work_plans WHERE department_id = ${p.departmentId} AND week_start = ${p.weekStart}`)).rows;
       published = plan?.status === "PUBLISHED";

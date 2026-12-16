@@ -43,13 +43,16 @@ Sửa hoặc ngừng một việc lặp lại chỉ áp dụng từ lần tạo 
 ### Nhập ngày giờ và ghi nhận việc đã làm
 
 - Ô ngày gõ theo **dd/mm/yyyy** (ví dụ 05/03/2027, cũng nhận 5/3/27) hoặc bấm biểu tượng lịch để chọn. Ô giờ nhận 9, 9h, 9:30, 9h30.
+- Giờ mặc định của mọi việc là **08:00 bắt đầu, 17:30 đến hạn**; sửa theo thực tế.
+- Một người được làm nhiều việc trong ngày, kể cả trùng giờ. Hệ thống chỉ chặn khi trùng hẳn: cùng mã, cùng tên việc, cùng ca/khu vực và cùng giờ bắt đầu.
 - **Việc đã làm nhưng chưa kịp tạo:** tạo việc với ngày đã làm (lùi tối đa 30 ngày, tháng đó chưa khóa). Khi hạn đã qua, phải ghi **Lý do ghi nhận bổ sung**; việc được giao ngay, gắn nhãn "Ghi nhận bổ sung", không tính quá hạn hay nộp sau hạn. Nhân viên cũng đề xuất được việc đã làm theo cách này, Trưởng phòng duyệt.
 
 Nhân viên nghỉ trọn tháng: lập ngoại lệ "Nghỉ hợp lệ", lãnh đạo chọn "Nghỉ trọn tháng: không đánh giá".
 
 ## Nhân viên
 
-- **Công việc tuần** là màn hình chính. Nhân viên cả 7 nhóm bấm **Đề xuất công việc** để tự thêm việc phát sinh; Trưởng phòng duyệt mới thành việc chính thức.
+- **Công việc tuần** là màn hình chính. Đầu tuần Trưởng phòng giao việc có thời hạn rõ ràng. Trong tuần, có việc phát sinh thì nhân viên (cả 7 nhóm) bấm **Đề xuất công việc** để ghi lại như nhật ký công việc: mặc định hôm nay, 08:00–17:30, sửa giờ bắt đầu/kết thúc theo thực tế. Trưởng phòng duyệt thì việc mới được tính điểm.
+- Ví dụ Hành chính: trực thay lễ tân thì đề xuất mã **HC03.05 – Trực thay lễ tân** (độ phức tạp 1), ghi đúng giờ trực; mỗi lượt trực là một việc, trong lúc trực vẫn đề xuất được việc khác.
 - **Bảo vệ:** mở ca của mình để ghi nhật ký, bàn giao. Người ca sau phải tự đăng nhập và xác nhận nhận ca.
 - **Lái xe:** mở **Lịch xe**, bấm **Kiểm tra và xuất xe** trước khi đi, **Kết thúc chuyến** khi đã dừng xe.
 - Thông báo có nút **Xác nhận đã nắm** (việc khẩn, đổi ca, an toàn) cần bấm xác nhận.

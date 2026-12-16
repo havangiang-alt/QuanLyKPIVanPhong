@@ -92,7 +92,7 @@ function inputFor(t: Template, deptCode: string, jobCode: string, weekStart: str
     checklist: t.checklist,
     managerNotes: null,
     startAt: fromVn(addDays(weekStart, t.startWeekday - 1), "08:00").toISOString(),
-    dueAt: fromVn(addDays(weekStart, t.dueWeekday - 1), "17:00").toISOString(),
+    dueAt: fromVn(addDays(weekStart, t.dueWeekday - 1), "17:30").toISOString(),
     unitQuantity: t.unitQuantity,
     scaleFactor: t.scaleFactor,
     scaleReason: t.scaleReason,

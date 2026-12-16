@@ -1,0 +1,25 @@
+{
+  "note": "Mã bổ sung theo quyết định trực tiếp của chủ doanh nghiệp (ngày 16/12/2026): đưa vào danh mục và dùng chấm KPI chính thức ngay, không qua bước dự thảo.",
+  "decided_on": "2026-12-16",
+  "effective_from_month": "2026-12",
+  "jobs": [
+    {
+      "department_code": "HC",
+      "code": "HC03.05",
+      "category": "Hỗ trợ hành chính",
+      "name": "Trực thay lễ tân",
+      "deliverable": "Lượt trực thay quầy lễ tân theo thời gian thực tế: đón tiếp, hướng dẫn khách, nghe điện thoại, ghi sổ và bàn giao lại cho lễ tân",
+      "unit": "Lượt trực (giờ bắt đầu/kết thúc theo thực tế)",
+      "complexity": 1,
+      "acceptance": "Ghi đúng giờ bắt đầu/kết thúc thực tế; quầy không bỏ trống trong thời gian trực; khách và việc phát sinh được tiếp nhận, xử lý hoặc chuyển đúng người; có bàn giao lại cho lễ tân",
+      "evidence_guidance": "Sổ trực/sổ khách hoặc ảnh chụp trang sổ; tin nhắn bàn giao với lễ tân",
+      "exclusions": "Không tính cho nhân viên Lễ tân trực quầy của chính mình; mỗi lượt trực thay là một việc, không gộp nhiều lượt",
+      "grade_guide": {
+        "0": "Không trực hoặc bỏ trống quầy, không có sổ/bàn giao",
+        "50": "Có trực nhưng bỏ trống quầy một phần đáng kể hoặc thiếu ghi chép",
+        "70": "Trực đủ thời gian, ghi chép hoặc bàn giao có thiếu sót nhỏ",
+        "100": "Trực đủ thời gian đã ghi; khách/việc phát sinh xử lý đúng; có sổ và bàn giao"
+      }
+    }
+  ]
+}

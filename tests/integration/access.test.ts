@@ -30,13 +30,13 @@ beforeAll(async () => {
 afterAll(closeDb);
 
 describe("Dữ liệu nguồn", () => {
-  it("UAT-INF-02 nạp hai lần vẫn đúng 7 nhóm, 88 mã; không mã nào tự được duyệt cho kỳ mới", async () => {
+  it("UAT-INF-02 nạp hai lần vẫn đúng 7 nhóm, 89 mã; chỉ mã HC03.05 do chủ doanh nghiệp quyết định là được duyệt sẵn", async () => {
     const r = await seedReference({ withEmployees: false });
     expect(r.added).toMatchObject({ departments: 0, jobs: 0, policies: 0, reviews: 0 });
-    expect(r.total).toMatchObject({ departments: 7, jobs: 88, kpi7Jobs: 0 });
+    expect(r.total).toMatchObject({ departments: 7, jobs: 89, kpi7Jobs: 1 });
     const db = getDb();
     const v1 = await db.select({ s: jobVersions.sourceStatus, v: jobVersions.versionNo }).from(jobVersions).innerJoin(jobs, eq(jobs.id, jobVersions.jobId)).where(eq(jobVersions.versionNo, 1));
-    expect(v1).toHaveLength(88);
+    expect(v1).toHaveLength(89);
     expect(v1.filter((x) => x.s?.startsWith("ĐÃ CHỐT TRƯỚC"))).toHaveLength(26);
   });
 });
