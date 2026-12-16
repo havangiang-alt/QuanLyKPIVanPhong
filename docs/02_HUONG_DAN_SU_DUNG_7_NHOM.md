@@ -2,6 +2,8 @@
 
 Bổ sung cho [hướng dẫn sử dụng](02_HUONG_DAN_SU_DUNG.md). Khi hai tài liệu khác nhau, làm theo tài liệu này.
 
+Bản Word để in, ký ban hành (v2.0, 16/12/2026): [Quy chế giao việc, nghiệm thu và tính điểm KPI 7 nhóm](tai-lieu-ban-hanh/Quy_che_giao_viec_va_tinh_diem_KPI_Van_phong_7_nhom_v2.docx) và [Hướng dẫn sử dụng theo từng vai trò, có ảnh màn hình](tai-lieu-ban-hanh/Huong_dan_su_dung_KPI_Van_phong_theo_vai_tro_v2.docx). Ảnh chụp lại bằng `npx playwright test -c tools/doc-shots` (dữ liệu demo, CSDL kiểm thử).
+
 Tài khoản demo mới: `truongphong.hc` (Trưởng phòng Hành chính), `ketoan.demo` (Kế toán), `nhanvien.ns1`–`ns2`, `nhanvien.lx1`–`lx2`.
 
 ## Chuẩn bị (làm một lần)

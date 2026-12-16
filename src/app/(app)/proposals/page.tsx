@@ -19,7 +19,7 @@ export default function Proposals() {
   const res = useApi<Res<typeof listProposals>>(`/proposals${qs({ status: f.status, departmentId: f.dept })}`);
   return (
     <>
-      <PageHeader title={manage ? "Đề xuất của nhân viên" : "Đề xuất của tôi"} description="Áp dụng cho nhóm Hành chính, Nhân sự và Lái xe. Việc chỉ được giao và tính điểm sau khi trưởng phòng duyệt.">
+      <PageHeader title={manage ? "Đề xuất của nhân viên" : "Đề xuất của tôi"} description="Cả 7 nhóm: ghi việc phát sinh trong ngày như nhật ký công việc. Việc chỉ được giao và tính điểm sau khi trưởng phòng duyệt.">
         {!manage && me.employeeId && <ProposalForm week={thisWeek()} />}
       </PageHeader>
       <FilterBar>
