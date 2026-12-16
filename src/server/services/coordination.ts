@@ -15,7 +15,7 @@ import { assertNotSelf, assertReadDept, canReadDept, managesDept, readableDeptId
 import type { Ctx } from "../session";
 import { changeDeadlineTx, type DecisionLink, log, packageForUpdate, setAssignment } from "./execution";
 import { assertPeriodsWritable } from "./period";
-import { createTaskTx, taskRows, zTask } from "./tasks";
+import { assertBackfill, createTaskTx, taskRows, zTask } from "./tasks";
 
 const zWeek = zDate.refine((d) => isoWeekday(d) === 1, "Tuần phải bắt đầu từ thứ Hai");
 /** Điều phối và duyệt đề xuất là việc của trưởng phòng/phụ trách, lãnh đạo chỉ theo dõi. */
@@ -80,6 +80,8 @@ export const zProposal = z.object({
   startDate: zDate.optional(),
   dueDate: zDate,
   note: zOptText(1000),
+  /** Việc đã làm nhưng chưa kịp tạo (hạn đã qua) */
+  backfillReason: zOptText(1000),
 });
 export const zProposalQuery = z.object({ weekStart: zWeek.optional(), status: z.enum(["SUBMITTED", "APPROVED", "REJECTED", "WITHDRAWN"]).optional(), departmentId: z.guid().optional(), mine: z.enum(["1"]).optional() });
 export const zProposalDecide = z.object({ approve: z.boolean(), note: zOptText(1000), scaleFactor: z.enum(["1", "1.5", "2"]).optional(), dueDate: zDate.optional() });
@@ -88,6 +90,8 @@ export async function createProposal(ctx: Ctx, input: z.output<typeof zProposal>
   const me = ctx.user.employeeId;
   if (!me) throw forbidden("Chỉ nhân viên có hồ sơ nhân sự mới đề xuất được công việc.");
   if (input.dueDate < input.weekStart) throw invalid("INVALID_DATES", "Thời hạn phải từ đầu tuần đã chọn trở đi.");
+  const start = input.startDate && input.startDate >= input.weekStart && input.startDate <= addDays(input.weekStart, 6) ? input.startDate : input.weekStart;
+  assertBackfill({ startAt: fromVn(start, "08:00").toISOString(), dueAt: fromVn(input.dueDate, "17:00").toISOString(), backfillReason: input.backfillReason });
   return getDb().transaction(async (tx) => {
     const [d] = await tx.select().from(departments).where(eq(departments.id, ctx.user.employeeDepartmentId!));
     const [job] = await tx.select().from(jobs).where(eq(jobs.code, input.jobCode));
@@ -158,6 +162,8 @@ export async function decideProposal(ctx: Ctx, id: string, input: z.output<typeo
         startAt: fromVn(start, "08:00").toISOString(),
         dueAt: fromVn(input.dueDate ?? x.dueDate, "17:00").toISOString(),
         assignees: [{ employeeId: p.employeeId }],
+        // Duyệt muộn khi hạn đã qua: vẫn là việc nhân viên đã làm, ghi nhận bổ sung
+        backfillReason: x.backfillReason ?? (fromVn(input.dueDate ?? x.dueDate, "17:00") < new Date() ? `Đề xuất được duyệt sau hạn: ${x.title}` : null),
       });
       const [plan] = (await tx.execute<{ status: string }>(sql`SELECT status FROM work_plans WHERE department_id = ${p.departmentId} AND week_start = ${p.weekStart}`)).rows;
       published = plan?.status === "PUBLISHED";
@@ -289,7 +295,7 @@ export async function workload(ctx: Ctx, weekStart: string, departmentId?: strin
       .where(and(eq(employees.employmentStatus, "ACTIVE"), scope ? inArray(employees.departmentId, scope) : undefined))
       .orderBy(departments.sortOrder, employees.employeeCode),
     db
-      .select({ taskId: workPackages.id, title: workPackages.title, priority: workPackages.priority, week: workPackages.workWeekStart, month: workPackages.performanceMonth, dueAt: workPackages.dueAt, employeeId: taskAssignments.employeeId, status: taskAssignments.progressStatus, points: taskAssignments.assignedPointsSnapshot })
+      .select({ taskId: workPackages.id, title: workPackages.title, priority: workPackages.priority, week: workPackages.workWeekStart, month: workPackages.performanceMonth, dueAt: workPackages.dueAt, backfill: workPackages.backfillReason, employeeId: taskAssignments.employeeId, status: taskAssignments.progressStatus, points: taskAssignments.assignedPointsSnapshot })
       .from(taskAssignments)
       .innerJoin(workPackages, eq(workPackages.id, taskAssignments.workPackageId))
       .where(and(eq(workPackages.publishState, "PUBLISHED"), ne(taskAssignments.progressStatus, "DA_HUY"), gte(workPackages.performanceMonth, addDays(weekStart, -62).slice(0, 7)))),
@@ -313,7 +319,7 @@ export async function workload(ctx: Ctx, weekStart: string, departmentId?: strin
         monthPoints: monthPoints.toFixed(6),
         ratio: target ? monthPoints.mul(100).div(target).toFixed(2, Decimal.ROUND_DOWN) : null,
         openTasks: open.map((w) => ({ id: w.taskId, title: w.title, priority: w.priority, dueAt: w.dueAt, points: w.points })),
-        overdue: open.filter((w) => w.dueAt < new Date()).length,
+        overdue: open.filter((w) => !w.backfill && w.dueAt < new Date()).length,
         sameDayMax: Math.max(0, ...perDay.values()),
         overload: flags.filter((f) => f.employeeId === e.id).map((f) => ({ id: f.id, weekStart: f.weekStart, reason: f.reason, createdAt: f.createdAt })),
       };

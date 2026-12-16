@@ -45,6 +45,7 @@ function Body({ t, mine }: { t: Detail; mine: boolean }) {
             {t.isOverdue && <OverdueTag />}
             <PriorityTag value={t.priority} />
             {t.adHocReason && <Tag>Việc đột xuất</Tag>}
+            {t.backfillReason && <Tag tone="info">Ghi nhận bổ sung</Tag>}
           </span>
         }
       >
@@ -67,6 +68,7 @@ function Body({ t, mine }: { t: Detail; mine: boolean }) {
                 ["Kỳ ghi điểm", `Tháng ${fmtMonth(t.performanceMonth)}`],
                 ["Minh chứng", t.evidenceRequired ? "Bắt buộc" : "Không bắt buộc"],
                 ...(t.adHocReason ? [["Lý do giao đột xuất", t.adHocReason] as [string, string]] : []),
+                ...(t.backfillReason ? [["Lý do ghi nhận bổ sung", t.backfillReason] as [string, string]] : []),
                 ...(t.duplicateReason ? [["Lý do giao trùng phạm vi", t.duplicateReason] as [string, string]] : []),
               ]}
             />

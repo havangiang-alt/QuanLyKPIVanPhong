@@ -1,7 +1,7 @@
 /** Quy tắc 7 nhóm: 50 kịch bản trong docs/kpi-7groups-upgrade/04_KIEM_THU/UAT_CASES_50.csv, chạy qua route handler với PostgreSQL thật. */
 import { and, eq, sql } from "drizzle-orm";
 import ExcelJS from "exceljs";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { closeDb, getDb } from "@/db";
 import { jobVersions, kpiPolicies, qualityFindings, shifts, taskAssignments, taskReviews, taskScoreLedger, vehicleBookings, workPackages } from "@/db/schema";
 import { Decimal } from "@/domain/kpi";
@@ -9,7 +9,8 @@ import { addDays, fromVn, vnDate, vnMonth, weekStartOf } from "@/domain/time";
 import { SAFETY_ITEMS } from "@/lib/vehicle-items";
 import { seedReference } from "@/server/seed";
 import { autoAccept, recurringDrafts, runJobs } from "@/server/services/jobs";
-import { type Actor, actor, call, code, ok } from "./helpers";
+import { createSession } from "@/server/session";
+import { Actor, actor, call, code, ok } from "./helpers";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type J = any;
@@ -607,6 +608,49 @@ describe("Lịch việc lặp lại theo từng người và giao việc tuần"
   it("mọi nhóm được tự đề xuất việc phát sinh", async () => {
     const p = ok(await bv1.post("/proposals", { weekStart: A2, jobCode: "BAV.03", title: "Tuần tra thêm khu kho", expectedOutput: "Sổ tuần tra khu kho", dueDate: addDays(A2, 4), reason: "Kho nhận hàng ban đêm" }));
     expect(p.status).toBe("SUBMITTED");
+  });
+});
+
+describe("Ghi nhận bổ sung việc đã làm (lùi ngày)", () => {
+  // Giả lập hôm nay là 28/04/2028 (đồng hồ của máy chủ ứng dụng; CSDL không đổi)
+  const NOW = new Date("2028-04-28T10:00:00+07:00");
+  const W = "2028-04-24";
+  const base = (over: J = {}) => body([bv1], { departmentCode: "BV", jobCode: "BAV.03", workWeekStart: W, title: "Tuần tra bổ sung", scopeKey: `Bổ sung ${Math.random()}`, adHocReason: null, startAt: at(W, "08:00"), dueAt: at("2028-04-25", "09:00"), ...over });
+
+  it("Trưởng phòng: hạn đã qua phải ghi lý do; lùi quá 30 ngày bị chặn; giao ngay, không tính quá hạn", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+    try {
+      const h = await actor(["OFFICE_HEAD"], { name: "TP ghi nhận bổ sung" });
+      expect(code(await h.post("/tasks", base({ workWeekStart: "2028-03-27", startAt: at("2028-03-27", "08:00"), dueAt: at("2028-03-28") })))).toBe("422 BACKFILL_TOO_OLD");
+      expect(code(await h.post("/tasks", base()))).toBe("422 BACKFILL_REASON_REQUIRED");
+      const r = ok(await h.post("/tasks", base({ backfillReason: "Đã tuần tra thứ Ba, quên tạo việc" })));
+      expect(r.publishState).toBe("PUBLISHED");
+      const d: J = ok(await h.get(`/tasks/${r.id}`));
+      expect([d.backfillReason, d.isOverdue]).toEqual(["Đã tuần tra thứ Ba, quên tạo việc", false]);
+      const overdue = ok(await h.get(`/tasks?overdue=1&departmentId=${dept.BV}&pageSize=100`)).items.map((x: J) => x.id);
+      expect(overdue).not.toContain(r.id);
+      // Hạn còn tới (giờ 9h hôm nay đã qua nhưng 17h chưa tới) thì là việc thường, không cần lý do
+      expect(code(await h.post("/tasks", base({ workWeekStart: W, startAt: at("2028-04-28", "08:00"), dueAt: at("2028-04-28", "17:00") })))).not.toBe("422 BACKFILL_REASON_REQUIRED");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("Nhân viên đề xuất việc đã làm: cần lý do; duyệt xong là việc ghi nhận bổ sung đã giao", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+    try {
+      const h = await actor(["OFFICE_HEAD"], { name: "TP duyệt bổ sung" });
+      const nv = new Actor(await createSession(getDb(), bv1.userId, null, "test"), bv1.userId, bv1.employeeId);
+      const p = { weekStart: W, startDate: "2028-04-25", jobCode: "BAV.03", title: "Trực thay ca đêm", expectedOutput: "Sổ trực ca đêm", scopeKey: "Ca đêm 25/4", dueDate: "2028-04-26" };
+      expect(code(await nv.post("/proposals", p))).toBe("422 BACKFILL_REASON_REQUIRED");
+      expect(code(await nv.post("/proposals", { ...p, weekStart: "2028-03-20", startDate: "2028-03-21", dueDate: "2028-03-22", backfillReason: "Quá lâu" }))).toBe("422 BACKFILL_TOO_OLD");
+      const pr = ok(await nv.post("/proposals", { ...p, backfillReason: "Trực thay ca, chưa kịp tạo việc" }));
+      const dec = ok(await h.post(`/proposals/${pr.id}/decide`, { approve: true }));
+      const d: J = ok(await h.get(`/tasks/${dec.taskId}`));
+      expect([d.publishState, d.backfillReason, d.isOverdue]).toEqual(["PUBLISHED", "Trực thay ca, chưa kịp tạo việc", false]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

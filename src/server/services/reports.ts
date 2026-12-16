@@ -432,7 +432,7 @@ async function buildManagement(ctx: Ctx, q: ManagementQuery): Promise<TableData>
         const k = `${p.departmentId}:${a.employeeId}`;
         const g = groups.get(k) ?? { dept: p.departmentName, code: a.employeeCode, name: a.fullName, st: [], late: 0, G: new Decimal(0), A: new Decimal(0) };
         g.st.push(a.status);
-        if (p.dueAt < new Date() && isOpen(a.status)) g.late++;
+        if (!p.backfillReason && p.dueAt < new Date() && isOpen(a.status)) g.late++;
         if (a.status !== "DA_HUY") g.G = g.G.plus(a.assignedPoints);
         if (a.status === "DA_NGHIEM_THU") g.A = g.A.plus(a.awardedPoints ?? 0);
         groups.set(k, g);

@@ -102,6 +102,7 @@ function inputFor(t: Template, deptCode: string, jobCode: string, weekStart: str
     assignees: t.assigneeIds.map((employeeId, i) => ({ employeeId, allocationShare: t.assigneeIds.length > 1 ? shares[i] : undefined })),
     adHocReason: null,
     duplicateReason: null,
+    backfillReason: null,
   };
 }
 

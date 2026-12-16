@@ -40,6 +40,11 @@ Tài khoản demo mới: `truongphong.hc` (Trưởng phòng Hành chính), `keto
 
 Sửa hoặc ngừng một việc lặp lại chỉ áp dụng từ lần tạo sau; việc đã tạo giữ nguyên.
 
+### Nhập ngày giờ và ghi nhận việc đã làm
+
+- Ô ngày gõ theo **dd/mm/yyyy** (ví dụ 05/03/2027, cũng nhận 5/3/27) hoặc bấm biểu tượng lịch để chọn. Ô giờ nhận 9, 9h, 9:30, 9h30.
+- **Việc đã làm nhưng chưa kịp tạo:** tạo việc với ngày đã làm (lùi tối đa 30 ngày, tháng đó chưa khóa). Khi hạn đã qua, phải ghi **Lý do ghi nhận bổ sung**; việc được giao ngay, gắn nhãn "Ghi nhận bổ sung", không tính quá hạn hay nộp sau hạn. Nhân viên cũng đề xuất được việc đã làm theo cách này, Trưởng phòng duyệt.
+
 Nhân viên nghỉ trọn tháng: lập ngoại lệ "Nghỉ hợp lệ", lãnh đạo chọn "Nghỉ trọn tháng: không đánh giá".
 
 ## Nhân viên

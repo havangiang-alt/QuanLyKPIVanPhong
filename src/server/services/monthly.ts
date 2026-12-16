@@ -219,7 +219,7 @@ export async function computeMonth(conn: Conn, departmentId: string, month: stri
       rate: r?.acceptanceRate ?? null,
       departmentCode: deptList.find((d) => d.id === p.departmentId)!.code,
       acceptanceMode: r?.mode ?? null,
-      submittedLate: !!a.submittedAt && a.submittedAt > p.dueAt,
+      submittedLate: !p.backfillReason && !!a.submittedAt && a.submittedAt > p.dueAt,
       assignedPoints: a.assignedPointsSnapshot,
       awardedPoints: a.progressStatus === "DA_NGHIEM_THU" ? r!.awardedPointsSnapshot : null,
       status: a.progressStatus,

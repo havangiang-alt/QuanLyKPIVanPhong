@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import JSZip from "jszip";
 import { vnDate, vnMonth } from "../../src/domain/time";
 import { api, dialog, login, ok, SHOTS } from "./helpers";
+import { isoToVn } from "../../src/lib/date-input";
 
 const TITLE = "Trực quầy ca tăng cường E2E";
 const month = vnMonth();
@@ -23,10 +24,10 @@ test("giao việc tới xuất báo cáo KPI tháng của bộ phận Lễ tân"
     await manager.getByLabel("Tên việc").fill(TITLE);
     await manager.getByLabel("Ca / khu vực / phạm vi").fill("Ca E2E");
     await expect(manager.getByLabel(/^Số lượng/)).toHaveCount(0); // quy tắc 7 nhóm không nhân số lượng
-    await manager.getByLabel("Ngày bắt đầu").fill(vnDate());
+    await manager.getByLabel("Ngày bắt đầu").fill(isoToVn(vnDate()));
     await manager.getByLabel("Giờ bắt đầu").fill("00:01");
-    await manager.getByLabel("Hạn hoàn thành").fill(vnDate());
-    await manager.getByLabel("Giờ đến hạn").fill("23:58");
+    await manager.getByLabel("Hạn hoàn thành").fill(isoToVn(vnDate()));
+    await manager.getByLabel("Giờ đến hạn").fill("23h58"); // gõ kiểu "23h58" vẫn hợp lệ
     await manager.getByLabel("Bắt buộc có tệp minh chứng").check();
     await manager.getByLabel(/Lễ tân DEMO 01/).check();
     await manager.getByLabel("Lý do giao đột xuất").fill("Tăng cường trực quầy phục vụ đoàn khách");

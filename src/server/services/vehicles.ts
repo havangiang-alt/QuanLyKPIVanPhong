@@ -423,6 +423,8 @@ export async function createWeekTask(ctx: Ctx, input: z.output<typeof zWeekTask>
         scaleReason: input.scaleReason,
         scopeKey: special ? `Chuyến ${trips[0]!.id}` : "Chuyến thường trong tuần",
         assignees: [{ employeeId: d.id }],
+        // Chuyến đã chạy xong: nếu hạn đã qua thì là ghi nhận bổ sung theo nhật ký chuyến
+        backfillReason: `Tổng hợp từ nhật ký ${trips.length} chuyến đã hoàn thành`,
         adHocReason: special ? "Chuyến đặc biệt được giao riêng" : "Tổng hợp chuyến thường trong tuần",
       }),
     );

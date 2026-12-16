@@ -182,6 +182,7 @@ async function main() {
               evidenceRequired: jobCode === "SK.02",
               assignees: [{ employeeId: p.id }],
             }),
+            { history: true },
           );
           planId = r.workPlanId;
         }
@@ -354,7 +355,7 @@ async function main() {
   await planInspection(head, { departmentId: id("TV"), area: "Khu vệ sinh tầng 2", checklist: ["Sàn khô sạch", "Đủ giấy và xà phòng", "Không có mùi"], inspectorId: by("HC")[1]!.id, plannedDate: today });
   await createFinding(head, { departmentId: id("BEP"), responsibleId: by("BEP")[2]!.id, description: "Tủ mát chưa ghi nhiệt độ ngày hôm qua", severity: "MINOR", dueDate: addDays(today, 2) });
   const nsWeek = next ?? now ?? addDays(week0, 7);
-  await createProposal(by("NS")[0]!.ctx, { weekStart: nsWeek, jobCode: "NS.01", title: "Chuẩn hóa yêu cầu tuyển một lái xe", expectedOutput: "Phiếu yêu cầu tuyển dụng có xác nhận của đầu mối", scaleFactor: "1", scaleReason: null, scopeKey: "Vị trí lái xe", dueDate: addDays(nsWeek, 4), note: null });
+  await createProposal(by("NS")[0]!.ctx, { weekStart: nsWeek, jobCode: "NS.01", title: "Chuẩn hóa yêu cầu tuyển một lái xe", expectedOutput: "Phiếu yêu cầu tuyển dụng có xác nhận của đầu mối", scaleFactor: "1", scaleReason: null, scopeKey: "Vị trí lái xe", dueDate: addDays(nsWeek, 4), note: null, backfillReason: null });
   if (now) await reportOverload(by("HC")[1]!.ctx, { weekStart: now, reason: "Hai việc cùng đến hạn thứ Sáu, đề nghị giãn hạn một việc" });
 
   const desk = people.filter((p) => p.dept === "LT");

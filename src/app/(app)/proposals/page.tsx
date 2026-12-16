@@ -7,7 +7,7 @@ import { FormDialog, str } from "@/components/app/form-dialog";
 import { Load, PageHeader, Section } from "@/components/app/page";
 import { ProposalForm } from "@/components/app/proposal-form";
 import { useMe } from "@/components/app/session";
-import { ProposalTag } from "@/components/app/status";
+import { ProposalTag, Tag } from "@/components/app/status";
 import { call, qs, type Res, useApi } from "@/lib/client";
 import { fmtDate, fmtNum, PROPOSAL } from "@/lib/labels";
 import type { listProposals } from "@/server/services/coordination";
@@ -36,7 +36,7 @@ export default function Proposals() {
               cols={[
                 { key: "t", header: "Đề xuất", mobile: "title", className: "min-w-64", cell: (p) => <><span className="font-medium">{p.payload.title}</span><span className="block text-xs font-normal text-muted-foreground">{p.payload.jobCode}, {p.fullName} ({p.departmentName})</span></> },
                 { key: "o", header: "Sản phẩm bàn giao", className: "min-w-56", cell: (p) => <>{p.payload.expectedOutput}{p.payload.note && <span className="block text-muted-foreground">{p.payload.note}</span>}</> },
-                { key: "w", header: "Tuần, hạn", cell: (p) => <>{weekText(p.weekStart)}<span className="block text-muted-foreground">Hạn {fmtDate(p.payload.dueDate)}</span></> },
+                { key: "w", header: "Tuần, hạn", cell: (p) => <>{weekText(p.weekStart)}<span className="block text-muted-foreground">Hạn {fmtDate(p.payload.dueDate)}</span>{p.payload.backfillReason && <span className="mt-1 block"><Tag tone="info">Ghi nhận bổ sung</Tag> <span className="text-xs text-muted-foreground">{p.payload.backfillReason}</span></span>}</> },
                 { key: "q", header: "Hệ số", num: true, cell: (p) => <>{fmtNum(p.payload.scaleFactor)}{p.payload.scaleReason && <span className="block text-xs text-muted-foreground">{p.payload.scaleReason}</span>}</> },
                 { key: "s", header: "Tình trạng", cell: (p) => <><ProposalTag value={p.status} />{p.decisionNote && <span className="mt-1 block">{p.decisionNote}</span>}{p.workPackageId && <Link href={`${manage ? "/tasks" : "/my/tasks"}/${p.workPackageId}`} className="block text-primary hover:underline">Xem công việc</Link>}</> },
                 {

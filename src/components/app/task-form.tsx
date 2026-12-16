@@ -3,7 +3,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { addDays, vnDate } from "@/domain/time";
+import { addDays, vnDate, weekStartOf } from "@/domain/time";
+import { parseTime } from "@/lib/date-input";
 import { type ApiError, call, errorText, qs, refreshAll, type Res, useApi } from "@/lib/client";
 import { fmt, fmtMonth, fmtNum, fmtRate, PRIORITY } from "@/lib/labels";
 import type { listCatalog } from "@/server/services/catalog";
@@ -110,6 +111,9 @@ export function TaskForm({ dept, week, edit }: { dept: string | null; week: stri
     setV((s) => ({ ...s, job: code, ...(j ? { title: j.name, output: j.componentDescription, checklist: j.acceptanceCriteria ?? "" } : {}) }));
   };
   const pickWeek = (w: Value) => setV((s) => ({ ...s, week: w, startDate: str(w), dueDate: addDays(str(w), 4) }));
+  // Tuần đi theo ngày bắt đầu; hạn không được trước ngày bắt đầu
+  const pickStart = (d: Value) =>
+    setV((s) => (str(d) ? { ...s, startDate: d, ...(edit ? {} : { week: weekStartOf(str(d)) }), dueDate: str(s.dueDate) && str(s.dueDate) < str(d) ? d : str(s.dueDate) } : { ...s, startDate: d }));
   const pickDept = (d: Value) => setV((s) => ({ ...s, dept: d, job: "", who: [] }));
 
   const body = useMemo(
@@ -121,8 +125,8 @@ export function TaskForm({ dept, week, edit }: { dept: string | null; week: stri
       expectedOutput: str(v.output),
       checklist: str(v.checklist).split("\n").map((x) => x.trim()).filter(Boolean),
       managerNotes: str(v.notes),
-      startAt: `${str(v.startDate)}T${str(v.startTime)}:00+07:00`,
-      dueAt: `${str(v.dueDate)}T${str(v.dueTime)}:00+07:00`,
+      startAt: `${str(v.startDate)}T${parseTime(str(v.startTime)) ?? str(v.startTime)}:00+07:00`,
+      dueAt: `${str(v.dueDate)}T${parseTime(str(v.dueTime)) ?? str(v.dueTime)}:00+07:00`,
       unitQuantity: str(v.units),
       scaleFactor: str(v.scale) || "1",
       scaleReason: str(v.scaleReason),
@@ -132,6 +136,7 @@ export function TaskForm({ dept, week, edit }: { dept: string | null; week: stri
       assignees: list(v.who).map((employeeId) => ({ employeeId, ...(custom ? { allocationShare: String(Math.round(pctToNumber(shares[employeeId]) * 1e4) / 1e6) } : {}) })),
       adHocReason: str(v.adHoc),
       duplicateReason: str(v.dupReason),
+      backfillReason: str(v.backfill),
     }),
     [v, shares, department?.code, custom],
   );
@@ -157,6 +162,9 @@ export function TaskForm({ dept, week, edit }: { dept: string | null; week: stri
   const pv = can ? preview : {};
   const dupScope = !!pv.data?.warnings.some((x) => x.code === "DUPLICATE_SCOPE") || error?.code === "DUPLICATE_SCOPE";
   const published = error?.code === "PLAN_PUBLISHED";
+  // Hạn đã qua: ghi nhận bổ sung việc đã làm, giao ngay
+  const dueTime = parseTime(str(v.dueTime));
+  const pastDue = !edit && !!str(v.dueDate) && !!dueTime && new Date(`${str(v.dueDate)}T${dueTime}:00+07:00`) < new Date();
 
   const save = async (more: boolean) => {
     setBusy(true);
@@ -177,9 +185,9 @@ export function TaskForm({ dept, week, edit }: { dept: string | null; week: stri
     }
   };
 
-  const weeks = weekOptions(4, 6);
+  const weeks = weekOptions(5, 6);
   if (!weeks.some((o) => o.value === str(v.week))) weeks.push({ value: str(v.week), label: weekText(str(v.week)) });
-  const special: Record<string, (x: Value) => void> = { job: pickJob, week: pickWeek, dept: pickDept };
+  const special: Record<string, (x: Value) => void> = { job: pickJob, week: pickWeek, dept: pickDept, startDate: pickStart };
   const F = (f: Field) => <FieldInput key={f.name} f={f} value={f.name === "dept" ? deptId : (v[f.name] ?? "")} onChange={special[f.name] ?? set(f.name)} />;
 
   return (
@@ -225,11 +233,11 @@ export function TaskForm({ dept, week, edit }: { dept: string | null; week: stri
               {Number(str(v.scale)) !== 1 && F({ name: "scaleReason", label: kpi7 ? "Căn cứ khối lượng thực tế" : "Lý do áp dụng hệ số quy mô", required: true, wide: true })}
               <div className="grid grid-cols-[1fr_7rem] gap-2">
                 {F({ name: "startDate", label: "Ngày bắt đầu", type: "date", required: true })}
-                {F({ name: "startTime", label: "Giờ bắt đầu", placeholder: "08:00", required: true })}
+                {F({ name: "startTime", label: "Giờ bắt đầu", type: "time", required: true })}
               </div>
               <div className="grid grid-cols-[1fr_7rem] gap-2">
                 {F({ name: "dueDate", label: "Hạn hoàn thành", type: "date", required: true })}
-                {F({ name: "dueTime", label: "Giờ đến hạn", placeholder: "17:00", required: true })}
+                {F({ name: "dueTime", label: "Giờ đến hạn", type: "time", required: true })}
               </div>
               {F({ name: "priority", label: "Mức ưu tiên", type: "select", options: Object.entries(PRIORITY).map(([value, label]) => ({ value, label })) })}
               <div className="self-end pb-2">{F({ name: "evidence", label: "Bắt buộc có tệp minh chứng", type: "checkbox" })}</div>
@@ -269,7 +277,8 @@ export function TaskForm({ dept, week, edit }: { dept: string | null; week: stri
           </Section>
           {!edit && (
             <Section title="Việc phát sinh">
-              {F({ name: "adHoc", label: "Lý do giao đột xuất", required: published, hint: "Để trống nếu việc nằm trong kế hoạch. Khi có lý do, việc được giao ngay cho nhân viên, không chờ công bố kế hoạch tuần." })}
+              {pastDue && F({ name: "backfill", label: "Lý do ghi nhận bổ sung", required: true, wide: true, hint: `Hạn đã qua: việc được ghi nhận là "Ghi nhận bổ sung" (việc đã làm nhưng chưa kịp tạo), giao ngay và không tính quá hạn. Ngày bắt đầu lùi tối đa 30 ngày.` })}
+              {F({ name: "adHoc", label: "Lý do giao đột xuất", required: published && !pastDue, hint: "Để trống nếu việc nằm trong kế hoạch. Khi có lý do, việc được giao ngay cho nhân viên, không chờ công bố kế hoạch tuần." })}
             </Section>
           )}
         </div>
@@ -301,9 +310,9 @@ export function TaskForm({ dept, week, edit }: { dept: string | null; week: stri
             {dupScope && <div className="mt-3">{F({ name: "dupReason", label: "Lý do hai đầu ra độc lập", required: true })}</div>}
           </Section>
           {error && <Notice tone="bad">{errorText(error)}{published && " Điền mục Việc phát sinh."}</Notice>}
-          {str(v.adHoc).trim() && <p className="mb-2"><Tag tone="wait">Giao ngay khi lưu</Tag></p>}
+          {pastDue ? <p className="mb-2"><Tag tone="info">Ghi nhận bổ sung – giao ngay khi lưu</Tag></p> : str(v.adHoc).trim() && <p className="mb-2"><Tag tone="wait">Giao ngay khi lưu</Tag></p>}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" value="one" disabled={busy || !ready}>{edit ? "Lưu bản nháp" : str(v.adHoc).trim() ? "Giao việc ngay" : "Thêm vào kế hoạch"}</Button>
+            <Button type="submit" value="one" disabled={busy || !ready}>{edit ? "Lưu bản nháp" : pastDue ? "Ghi nhận việc đã làm" : str(v.adHoc).trim() ? "Giao việc ngay" : "Thêm vào kế hoạch"}</Button>
             {!edit && <Button type="submit" value="more" variant="outline" disabled={busy || !ready}>Lưu và thêm việc khác</Button>}
           </div>
         </aside>

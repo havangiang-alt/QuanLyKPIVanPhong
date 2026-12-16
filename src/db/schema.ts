@@ -471,6 +471,8 @@ export const workPackages = pgTable(
     evidenceRequired: boolean().notNull().default(false),
     /** Việc đột xuất ngoài kế hoạch tuần phải có lý do. */
     adHocReason: text(),
+    /** Ghi nhận bổ sung việc đã làm (tạo khi hạn đã qua): không tính quá hạn hay nộp sau hạn */
+    backfillReason: text(),
     publishState: varchar({ length: 12 }).$type<"DRAFT" | "PUBLISHED">().notNull().default("DRAFT"),
     publishedAt: ts(),
     status: varchar({ length: 30 }).$type<TaskStatus>().notNull().default("CHUA_THUC_HIEN"),

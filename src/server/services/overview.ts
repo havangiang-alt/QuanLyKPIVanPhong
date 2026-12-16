@@ -109,7 +109,7 @@ async function managementBoard(ctx: Ctx, month: string, departmentId?: string) {
       .select({ departmentId: workPackages.departmentId, n: sql<number>`count(*)::int` })
       .from(taskAssignments)
       .innerJoin(workPackages, eq(workPackages.id, taskAssignments.workPackageId))
-      .where(and(inDept, eq(workPackages.performanceMonth, month), eq(workPackages.publishState, "PUBLISHED"), lt(workPackages.dueAt, new Date()), inArray(taskAssignments.progressStatus, [...OPEN_WORK])))
+      .where(and(inDept, eq(workPackages.performanceMonth, month), eq(workPackages.publishState, "PUBLISHED"), isNull(workPackages.backfillReason), lt(workPackages.dueAt, new Date()), inArray(taskAssignments.progressStatus, [...OPEN_WORK])))
       .groupBy(workPackages.departmentId),
     db.select({ n: sql<number>`count(*)::int` }).from(employeeMonthTargets).innerJoin(employees, eq(employees.id, employeeMonthTargets.employeeId)).where(and(empDept, eq(employeeMonthTargets.performanceMonth, month), eq(employeeMonthTargets.approvalState, "PROPOSED"))),
     db.select({ n: sql<number>`count(*)::int` }).from(kpiExceptions).innerJoin(employees, eq(employees.id, kpiExceptions.employeeId)).where(and(empDept, eq(kpiExceptions.performanceMonth, month), eq(kpiExceptions.status, "OPEN"))),
@@ -221,7 +221,7 @@ async function remindDue(ctx: Ctx) {
     .select({ id: workPackages.id, title: workPackages.title, dueAt: workPackages.dueAt })
     .from(taskAssignments)
     .innerJoin(workPackages, eq(workPackages.id, taskAssignments.workPackageId))
-    .where(and(eq(taskAssignments.employeeId, me), eq(workPackages.publishState, "PUBLISHED"), inArray(taskAssignments.progressStatus, [...OPEN_WORK]), lt(workPackages.dueAt, new Date(Date.now() + 86_400_000))))
+    .where(and(eq(taskAssignments.employeeId, me), eq(workPackages.publishState, "PUBLISHED"), isNull(workPackages.backfillReason), inArray(taskAssignments.progressStatus, [...OPEN_WORK]), lt(workPackages.dueAt, new Date(Date.now() + 86_400_000))))
     .limit(50);
   for (const r of rows) {
     const late = r.dueAt < new Date();

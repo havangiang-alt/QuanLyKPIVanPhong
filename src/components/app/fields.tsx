@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { DateInput, DateTimeInput, TimeInput } from "./date-input";
 
 export type Option = { value: string; label: string; disabled?: boolean };
 export type Value = string | boolean | string[];
@@ -13,7 +14,8 @@ export type Value = string | boolean | string[];
 export interface Field {
   name: string;
   label: string;
-  type?: "text" | "textarea" | "select" | "number" | "date" | "month" | "datetime-local" | "checkbox" | "checks" | "password";
+  /** date: dd/mm/yyyy (giá trị yyyy-mm-dd); time: HH:mm; datetime-local: yyyy-mm-ddTHH:mm */
+  type?: "text" | "textarea" | "select" | "number" | "date" | "time" | "month" | "datetime-local" | "checkbox" | "checks" | "password";
   options?: Option[];
   required?: boolean;
   hint?: ReactNode;
@@ -79,6 +81,12 @@ export function FieldInput({ f, value, onChange }: { f: Field; value: Value; onC
             ))}
           </NativeSelect>
         </div>
+      ) : f.type === "date" ? (
+        <DateInput {...common} value={text} onChange={onChange} />
+      ) : f.type === "time" ? (
+        <TimeInput {...common} value={text} onChange={onChange} />
+      ) : f.type === "datetime-local" ? (
+        <DateTimeInput {...common} value={text} onChange={onChange} />
       ) : (
         <Input {...common} autoComplete={f.autoComplete ?? "off"} type={f.type === "number" ? "text" : (f.type ?? "text")} inputMode={f.type === "number" ? "decimal" : undefined} value={text} onChange={(e) => onChange(e.target.value)} className="bg-card" />
       )}

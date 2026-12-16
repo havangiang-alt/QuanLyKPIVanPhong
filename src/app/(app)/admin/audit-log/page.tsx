@@ -1,9 +1,9 @@
 "use client";
+import { DateInput } from "@/components/app/date-input";
 import { DataTable } from "@/components/app/data-table";
 import { DeptPick, FilterBar, Labeled, Pick, Search, useFilters } from "@/components/app/filters";
 import { Load, PageHeader, Section } from "@/components/app/page";
 import { useMe } from "@/components/app/session";
-import { Input } from "@/components/ui/input";
 import { qs, type Res, useApi } from "@/lib/client";
 import { fmtDateTime } from "@/lib/labels";
 import type { listAudit } from "@/server/services/overview";
@@ -46,8 +46,8 @@ export default function AuditLog() {
         <Pick label="Đối tượng" value={f.entity} onChange={(entity) => set({ entity })} all="Tất cả" options={Object.entries(ENTITY).map(([value, label]) => ({ value, label }))} />
         <Pick label="Thao tác" value={f.action} onChange={(action) => set({ action })} all="Tất cả" options={Object.entries(ACTION).map(([value, label]) => ({ value, label }))} />
         <DeptPick value={f.dept} onChange={(dept) => set({ dept })} all="Tất cả" />
-        <Labeled label="Từ ngày"><Input type="date" value={f.from} onChange={(e) => set({ from: e.target.value })} className="w-40 bg-card" /></Labeled>
-        <Labeled label="Đến ngày"><Input type="date" value={f.to} onChange={(e) => set({ to: e.target.value })} className="w-40 bg-card" /></Labeled>
+        <Labeled label="Từ ngày"><DateInput aria-label="Từ ngày" value={f.from} onChange={(v) => set({ from: v })} className="w-40" /></Labeled>
+        <Labeled label="Đến ngày"><DateInput aria-label="Đến ngày" value={f.to} onChange={(v) => set({ to: v })} className="w-40" /></Labeled>
         <Search value={f.actor} onChange={(actor) => set({ actor })} placeholder="Tên người thao tác" />
       </FilterBar>
       <Load res={res}>

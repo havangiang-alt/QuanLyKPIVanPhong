@@ -1,5 +1,5 @@
 /** Kế hoạch tuần, giao việc, mẫu việc định kỳ. Điểm luôn được tính và snapshot tại máy chủ. */
-import { and, asc, desc, eq, gte, ilike, inArray, lt, lte, ne, or, type SQL, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, isNull, lt, lte, ne, or, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import { type Conn, getDb } from "@/db";
 import {
@@ -51,8 +51,23 @@ export const zTask = z.object({
   /** Việc đột xuất: giao ngay, không chờ công bố kế hoạch tuần */
   adHocReason: zOptText(1000),
   duplicateReason: zOptText(1000),
+  /** Bắt buộc khi hạn đã qua: ghi nhận bổ sung việc đã làm nhưng chưa kịp tạo */
+  backfillReason: zOptText(1000),
   performanceMonth: zMonth.optional(),
 });
+
+/** Số ngày tối đa được lùi ngày bắt đầu khi tạo việc */
+export const BACKFILL_DAYS = 30;
+/** Việc có hạn đã qua ở thời điểm tạo = ghi nhận bổ sung; ngày bắt đầu không lùi quá 30 ngày. */
+export function assertBackfill(input: { startAt: string; dueAt: string; backfillReason?: string | null }, now = new Date()) {
+  const oldest = addDays(vnDate(now), -BACKFILL_DAYS);
+  if (vnDate(new Date(input.startAt)) < oldest)
+    throw invalid("BACKFILL_TOO_OLD", `Chỉ được tạo việc bắt đầu từ ${oldest.split("-").reverse().join("/")} trở đi (lùi tối đa ${BACKFILL_DAYS} ngày).`);
+  const backfill = new Date(input.dueAt) < now;
+  if (backfill && (input.backfillReason?.trim().length ?? 0) < 5)
+    throw invalid("BACKFILL_REASON_REQUIRED", "Hạn của việc đã qua: ghi lý do ghi nhận bổ sung (tối thiểu 5 ký tự).");
+  return backfill;
+}
 export type TaskInput = z.output<typeof zTask>;
 
 const samePosition = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -245,16 +260,27 @@ export async function notifyAssigned(tx: Conn, p: { id: string; title: string; d
   await notifyEmployees(tx, employeeIds, { type: "TASK_ASSIGNED", priority: urgent ? "URGENT" : "NORMAL", requiresConfirm: urgent, title: `${urgent ? "Việc khẩn" : "Việc mới"}: ${p.title}`, body: `Hạn ${vnDate(p.dueAt).split("-").reverse().join("/")}`, url: `/my/tasks/${p.id}`, dedupeKey: `assigned:${p.id}` });
 }
 
-export const createTask = (ctx: Ctx, input: TaskInput) => getDb().transaction((tx) => createTaskTx(tx, ctx, input));
+/** opt.history: chỉ dùng cho script dựng dữ liệu demo các kỳ cũ, API không truyền được. */
+export const createTask = (ctx: Ctx, input: TaskInput, opt: { history?: boolean } = {}) => getDb().transaction((tx) => createTaskTx(tx, ctx, input, opt));
 
-export async function createTaskTx(tx: Conn, ctx: Ctx, input: TaskInput) {
+export async function createTaskTx(tx: Conn, ctx: Ctx, input: TaskInput, opt: { history?: boolean } = {}) {
   const [dept] = await tx.select().from(departments).where(eq(departments.code, input.departmentCode));
   if (!dept) throw notFound("Bộ phận");
   assertManageDept(ctx.user, dept.id);
   await weekLock(tx, dept.id, input.workWeekStart);
+  const backfill = opt.history ? false : assertBackfill(input);
   const c = await composeTask(tx, ctx, input);
   await assertPeriodsWritable(tx, dept.id, c.parts.map((x) => x.employeeId), c.month);
   const [plan] = await tx.select().from(workPlans).where(and(eq(workPlans.departmentId, dept.id), eq(workPlans.weekStart, input.workWeekStart)));
+  if (backfill) {
+    // Việc đã làm xong trong quá khứ: giao ngay để nhân viên nộp kết quả, không qua kế hoạch nháp
+    if (!c.policy.approved) throw conflict("UNAPPROVED_POLICY", `Chưa có chính sách KPI được phê duyệt cho tháng ${fmtMonth(c.month)}.`);
+    const planId = plan?.id ?? (await tx.insert(workPlans).values({ departmentId: dept.id, weekStart: input.workWeekStart, createdBy: ctx.user.id }).returning())[0]!.id;
+    const p = await insertPackage(tx, ctx, c, { workPlanId: planId, adHocReason: input.adHocReason, backfillReason: input.backfillReason!.trim(), publishState: "PUBLISHED", publishedAt: new Date() });
+    await notifyAssigned(tx, p, c.parts.map((x) => x.employeeId));
+    await audit(tx, ctx, { entity: "task", entityId: p.id, departmentId: dept.id, action: "ASSIGN_BACKFILL", new: { jobCode: c.job.code, title: p.title, points: p.totalPointsSnapshot, month: c.month, startAt: input.startAt, dueAt: input.dueAt }, reason: input.backfillReason });
+    return { id: p.id, publishState: p.publishState, workPlanId: planId, warnings: c.warnings };
+  }
   if (input.adHocReason) {
     if (input.adHocReason.length < 5) throw invalid("REASON_REQUIRED", "Ghi rõ lý do giao việc đột xuất.");
     if (!c.policy.approved) throw conflict("UNAPPROVED_POLICY", `Chưa có chính sách KPI được phê duyệt cho tháng ${fmtMonth(c.month)}.`);
@@ -302,6 +328,7 @@ async function toInput(conn: Conn, id: string): Promise<{ pkg: typeof workPackag
       assignees: as.map((a) => ({ employeeId: a.employeeId, allocationShare: a.allocationShare, isLead: a.isLead })),
       adHocReason: null,
       duplicateReason: p.duplicateReason,
+      backfillReason: p.backfillReason,
     },
   };
 }
@@ -530,6 +557,7 @@ export async function taskRows(conn: Conn, where: (SQL | undefined)[], opt: { li
       isRecurring: sql<boolean>`${workPackages.templateId} IS NOT NULL`,
       evidenceRequired: workPackages.evidenceRequired,
       adHocReason: workPackages.adHocReason,
+      backfillReason: workPackages.backfillReason,
       publishState: workPackages.publishState,
       status: workPackages.status,
       rowVersion: workPackages.rowVersion,
@@ -571,7 +599,7 @@ export async function taskRows(conn: Conn, where: (SQL | undefined)[], opt: { li
   return pkgs.map((p) => {
     const assignments = as.filter((a) => a.workPackageId === p.id).map(({ workPackageId: _, ...a }) => a);
     const open = assignments.some((a) => !(DONE_FOR_DUE as readonly string[]).includes(a.status));
-    return { ...p, isOverdue: p.publishState === "PUBLISHED" && p.dueAt < now && open, assignments };
+    return { ...p, isOverdue: p.publishState === "PUBLISHED" && !p.backfillReason && p.dueAt < now && open, assignments };
   });
 }
 export type TaskRow = Awaited<ReturnType<typeof taskRows>>[number];
@@ -602,7 +630,7 @@ export function taskFilters(q: z.output<typeof zTaskQuery>, onlyEmployeeId?: str
     q.q ? or(ilike(workPackages.title, `%${q.q}%`), ilike(jobs.code, `%${q.q}%`)) : undefined,
     emp ? mine() : undefined,
     q.status ? mine(sql`ta.progress_status = ${q.status}`) : undefined,
-    q.overdue ? and(lte(workPackages.dueAt, new Date()), eq(workPackages.publishState, "PUBLISHED"), mine(sql`ta.progress_status NOT IN ('CHO_NGHIEM_THU','DA_NGHIEM_THU','DA_HUY')`)) : undefined,
+    q.overdue ? and(lte(workPackages.dueAt, new Date()), eq(workPackages.publishState, "PUBLISHED"), isNull(workPackages.backfillReason), mine(sql`ta.progress_status NOT IN ('CHO_NGHIEM_THU','DA_NGHIEM_THU','DA_HUY')`)) : undefined,
   ];
 }
 
