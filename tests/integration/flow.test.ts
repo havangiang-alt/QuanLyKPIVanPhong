@@ -140,7 +140,14 @@ describe("Giao việc", () => {
     const plan = ok(await mLt.get(`/work-plans/${c.id}`));
     expect(plan.status).toBe("DRAFT");
     expect(plan.tasks.every((t: { assignments: { status: string; rate: string | null }[] }) => t.assignments.every((x) => x.status === "CHUA_THUC_HIEN" && x.rate === null))).toBe(true);
+    // Xóa kế hoạch: chỉ kế hoạch nháp rỗng, đúng người lập kế hoạch của bộ phận
+    expect(code(await mLt.del(`/work-plans/${c.id}`))).toBe("409 PLAN_NOT_EMPTY");
     for (const t of plan.tasks) ok(await mLt.del(`/tasks/${t.id}/draft`));
+    expect(code(await mLt.del(`/work-plans/${r.workPlanId}`))).toBe("409 PLAN_PUBLISHED");
+    expect((await lt1.del(`/work-plans/${c.id}`)).status).toBe(403);
+    expect(code(await mHc.del(`/work-plans/${c.id}`))).toBe("404 NOT_FOUND");
+    ok(await mLt.del(`/work-plans/${c.id}`));
+    expect((await mLt.get(`/work-plans/${c.id}`)).status).toBe(404);
   });
 
   it("UAT-FR-025 sinh việc từ mẫu hai lần không trùng", async () => {

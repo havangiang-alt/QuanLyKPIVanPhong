@@ -3,6 +3,7 @@ import { CalendarPlus, Pencil, Plus, SendHorizonal } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DataTable } from "@/components/app/data-table";
+import { DeletePlan } from "@/components/app/delete-plan";
 import { DeptPick, FilterBar, MonthPick, thisWeek, useDepartments, useFilters, weekOptions } from "@/components/app/filters";
 import { FormDialog, str } from "@/components/app/form-dialog";
 import { Load, PageHeader, Section } from "@/components/app/page";
@@ -57,6 +58,10 @@ export default function Plans() {
                 { key: "n", header: "Số việc", num: true, sort: (p) => p.taskCount, cell: (p) => p.taskCount },
                 { key: "a", header: "Đã nghiệm thu", num: true, cell: (p) => `${p.acceptedCount}/${p.taskCount}` },
                 { key: "p", header: "Tổng điểm", num: true, sort: (p) => Number(p.totalPoints), cell: (p) => fmt(p.totalPoints) },
+                {
+                  key: "x", header: "Thao tác", mobile: "bare", cell: (p) =>
+                    p.status === "DRAFT" && p.taskCount === 0 && scoped.some((d) => d.id === p.departmentId) ? <DeletePlan id={p.id} label={`${p.weekLabel} – ${p.departmentName}`} /> : null,
+                },
               ]}
             />
           </Section>

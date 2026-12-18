@@ -1,6 +1,6 @@
 /** Các màn hình mới của quy tắc 7 nhóm, thao tác bằng giao diện. */
 import { expect, test } from "@playwright/test";
-import { addDays, vnDate } from "../../src/domain/time";
+import { addDays, vnDate, weekStartOf } from "../../src/domain/time";
 import { api, dialog, login, ok, SHOTS } from "./helpers";
 
 test("đề xuất của nhân viên Nhân sự → trưởng phòng duyệt", async ({ browser }) => {
@@ -139,4 +139,16 @@ test("lịch việc lặp lại: thêm việc cho một người, tạo nháp tu
   await head.getByRole("button", { name: "Giao việc tuần" }).click();
   await dialog(head, "Giao việc");
   await expect(head.getByText(/việc nháp chờ giao/)).toHaveCount(0);
+});
+
+test("xóa kế hoạch tuần nháp chưa có việc", async ({ browser }) => {
+  const head = await login(browser, "truongphong.hc");
+  const depts = (await ok(head, "GET", "/departments")).items as { id: string; code: string }[];
+  const week = addDays(weekStartOf(vnDate()), 7 * 9);
+  const plan = await ok(head, "POST", "/work-plans", { departmentId: depts.find((d) => d.code === "TV")!.id, weekStart: week });
+  await head.goto(`/work-plans/${plan.id}`);
+  await head.getByRole("button", { name: "Xóa", exact: true }).click();
+  await head.getByRole("dialog").getByRole("button", { name: "Xóa kế hoạch" }).click();
+  await head.waitForURL((u) => u.pathname === "/work-plans");
+  expect((await api(head, "GET", `/work-plans/${plan.id}`)).status).toBe(404);
 });

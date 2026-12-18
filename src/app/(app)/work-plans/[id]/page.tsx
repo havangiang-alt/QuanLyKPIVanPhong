@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use } from "react";
 import { reportCreated } from "@/components/app/created";
+import { DeletePlan } from "@/components/app/delete-plan";
 import { weekOptions } from "@/components/app/filters";
 import { FormDialog, str } from "@/components/app/form-dialog";
 import { Empty, Load, Notice, PageHeader, Section } from "@/components/app/page";
@@ -42,6 +43,7 @@ function Body({ p }: { p: Plan }) {
           </span>
         }
       >
+        {draft && !p.tasks.length && <DeletePlan id={p.id} label={`${p.weekLabel} – ${p.departmentName}`} after={() => router.push("/work-plans")} />}
         <FormDialog label="Ghi chú" icon={<Pencil />} title="Ghi chú kế hoạch" fields={[{ name: "note", label: "Ghi chú", type: "textarea", value: p.note ?? "" }]} onSubmit={(v) => call("PATCH", `/work-plans/${p.id}`, { note: str(v.note) })} />
         <FormDialog
           label="Sao chép sang tuần khác"

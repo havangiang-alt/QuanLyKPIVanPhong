@@ -401,6 +401,21 @@ export async function updatePlanNote(ctx: Ctx, id: string, note: string | null) 
   });
 }
 
+/** Xóa kế hoạch tuần nháp không còn việc nào (đã bỏ hết việc nháp). Kế hoạch đã giao không bao giờ xóa được. */
+export async function deletePlan(ctx: Ctx, id: string) {
+  return getDb().transaction(async (tx) => {
+    const plan = await planForRead(tx, ctx, id);
+    assertManageDept(ctx.user, plan.departmentId);
+    await weekLock(tx, plan.departmentId, plan.weekStart);
+    const [fresh] = await tx.select().from(workPlans).where(eq(workPlans.id, id)).for("update");
+    if (fresh!.status !== "DRAFT") throw conflict("PLAN_PUBLISHED", "Kế hoạch đã giao, không xóa được.");
+    const n = await tx.$count(workPackages, eq(workPackages.workPlanId, id));
+    if (n) throw conflict("PLAN_NOT_EMPTY", `Kế hoạch còn ${n} việc. Bỏ từng việc nháp trước khi xóa kế hoạch.`);
+    await tx.delete(workPlans).where(eq(workPlans.id, id));
+    await audit(tx, ctx, { entity: "work_plan", entityId: id, departmentId: plan.departmentId, action: "DELETE", old: { weekStart: plan.weekStart, note: plan.note } });
+  });
+}
+
 export async function listPlans(ctx: Ctx, q: z.output<typeof zPlanQuery>) {
   if (q.departmentId) assertReadDept(ctx.user, q.departmentId);
   const scope = q.departmentId ? [q.departmentId] : readableDeptIds(ctx.user);
