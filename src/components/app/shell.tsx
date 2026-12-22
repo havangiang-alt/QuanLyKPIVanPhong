@@ -1,6 +1,6 @@
 "use client";
 import {
-  Bell, BookOpenCheck, Building2, CalendarClock, CalendarDays, CalendarRange, Car, ChartColumn, ClipboardCheck, ClipboardList, FileClock, FileSpreadsheet, Gauge, History, IdCard, Lightbulb, ListChecks, ListTodo, ReceiptText, SearchCheck, Users,
+  Bell, BookOpenCheck, Building2, CalendarClock, CalendarDays, CalendarRange, Car, ChartColumn, ClipboardCheck, ClipboardList, FileClock, FileSpreadsheet, Gauge, History, IdCard, Lightbulb, ListChecks, Megaphone, ListTodo, ReceiptText, SearchCheck, Users,
   LogOut, type LucideIcon, Menu, MessageSquareWarning, PanelLeftClose, PanelLeftOpen, Repeat2, Scale, ShieldAlert, SlidersHorizontal, Stamp, Target, UserCog, UserRound,
 } from "lucide-react";
 import Link from "next/link";
@@ -87,6 +87,7 @@ const groups = (me: Me): { title: string; items: Item[] }[] => {
       title: "Quản trị",
       items: [
         { href: "/setup/checklist", label: "Điều kiện vận hành", icon: ListChecks },
+        { href: "/admin/announcements", label: "Gửi thông báo", icon: Megaphone },
         ...(admin
           ? [
               { href: "/admin/users", label: "Tài khoản", icon: UserCog },
@@ -179,7 +180,7 @@ function Bells() {
                 <span aria-hidden className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-ring")} />
                 <span className="min-w-0">
                   <span className={cn("block", !n.readAt && "font-medium")}>{n.title}{!n.readAt && <span className="sr-only"> (chưa đọc)</span>}</span>
-                  {n.body && <span className="block text-muted-foreground">{n.body}</span>}
+                  {n.body && <span className="block break-words whitespace-pre-line text-muted-foreground">{n.body}</span>}
                   <span className="block text-xs text-muted-foreground">{fmtDateTime(n.createdAt)}{n.confirmedAt ? ", đã xác nhận" : ""}</span>
                   {n.requiresConfirm && !n.confirmedAt && (
                     <Button

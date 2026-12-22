@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { closeDb, getDb } from "@/db";
-import { auditEvents, employees, jobs, jobVersions } from "@/db/schema";
+import { auditEvents, employees, jobs, jobVersions, users } from "@/db/schema";
 import { sessionCookieName } from "@/server/session";
 import { seedReference } from "@/server/seed";
 import { Actor, actor, call, code, ok } from "./helpers";
@@ -215,5 +215,42 @@ describe("Nhập nhân sự và nhật ký", () => {
     const all = JSON.stringify(await getDb().select().from(auditEvents));
     expect(all).not.toMatch(/argon2|"password|0987654321|0912345678/i);
     expect(ok(await mLt.get("/audit-events")).items.every((x: { departmentId: string; ip: string | null }) => x.departmentId === dept.LT && x.ip === null)).toBe(true);
+  });
+});
+
+describe("Thông báo chung", () => {
+  type N = { id: string; type: string; title: string; body: string; priority: string; requiresConfirm: boolean };
+  const mine = async (who: Actor, title: string) => (ok(await who.get("/notifications")).items as N[]).find((n) => n.type === "ANNOUNCEMENT" && n.title === title);
+  const send = (who: Actor, over: Record<string, unknown> = {}) => who.post("/notifications/broadcast", { title: "Lịch nghỉ Tết", body: "Nghỉ từ 05/02.\nĐi làm lại 15/02.", ...over });
+
+  it("chỉ quản trị, lãnh đạo, trưởng phòng gửi được; phụ trách bộ phận và nhân viên bị chặn", async () => {
+    for (const who of [mLt, lt]) {
+      expect(code(await send(who)), "gửi").toBe("403 PERMISSION_DENIED");
+      expect((await who.get("/notifications/broadcast")).status, "xem lịch sử").toBe(403);
+    }
+    expect((await call(null, "POST", "/notifications/broadcast", { title: "abc", body: "abc" })).status).toBe(401);
+    expect(code(await send(admin, { title: "ab" }))).toBe("400 INVALID_INPUT");
+  });
+
+  it("tới mọi tài khoản đang hoạt động trừ người gửi; đếm đã đọc và đã xác nhận", async () => {
+    const head = await actor(["OFFICE_HEAD"], { name: "Trưởng phòng TB" });
+    const r = ok(await send(head, { title: "Diễn tập phòng cháy", priority: "URGENT", requiresConfirm: true }));
+    const active = await getDb().$count(users, eq(users.isActive, true));
+    expect(r.recipients).toBe(active - 1);
+    expect(await mine(head, "Diễn tập phòng cháy")).toBeUndefined();
+    for (const who of [admin, leader, mLt, lt, bv]) expect((await mine(who, "Diễn tập phòng cháy"))?.priority, who.userId).toBe("URGENT");
+    const n = (await mine(lt, "Diễn tập phòng cháy"))!;
+    expect(n.body).toBe("Nghỉ từ 05/02.\nĐi làm lại 15/02.");
+    ok(await lt.post("/notifications/read", { ids: [n.id] }));
+    ok(await lt.post("/notifications/confirm", { id: n.id }));
+    ok(await send(leader, { title: "Họp giao ban" }));
+    for (const who of [admin, leader, head]) {
+      const items = ok(await who.get("/notifications/broadcast")).items as { title: string; recipients: number; read: number; confirmed: number; sender: string }[];
+      const a = items.find((x) => x.title === "Diễn tập phòng cháy")!;
+      expect([a.recipients, a.read, a.confirmed, a.sender]).toEqual([active - 1, 1, 1, "Trưởng phòng TB"]);
+      expect(items[0]!.title).toBe("Họp giao ban");
+    }
+    const log = await getDb().select().from(auditEvents).where(eq(auditEvents.action, "ANNOUNCEMENT_SENT"));
+    expect(log.length).toBeGreaterThanOrEqual(2);
   });
 });
