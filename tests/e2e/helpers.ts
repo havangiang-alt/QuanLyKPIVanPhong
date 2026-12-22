@@ -1,4 +1,4 @@
-import { type Browser, expect, type Page } from "@playwright/test";
+import { type Browser, expect, type Locator, type Page } from "@playwright/test";
 import { isoToVn } from "../../src/lib/date-input";
 
 export const SHOTS = "test-results/anh-man-hinh";
@@ -35,10 +35,17 @@ export async function dialog(page: Page, submit: string, fields: Record<string, 
     if ((await f.evaluate((e) => e.tagName)) === "SELECT") await f.selectOption(value);
     else if (dt) {
       // Ô ngày gõ dd/mm/yyyy; ô giờ đi kèm nằm cùng hàng
-      await f.fill(isoToVn(dt[1]));
+      await typeDate(f, isoToVn(dt[1]));
       if (dt[2]) await f.locator("xpath=ancestor::div[contains(@class,'grid-cols')][1]").getByRole("textbox", { name: "Giờ", exact: true }).fill(dt[2]);
     } else await f.fill(value);
   }
   await d.getByRole("button", { name: submit, exact: true }).click();
   await expect(d).toBeHidden();
+}
+
+/** Xóa rồi gõ từng phím vào ô ngày như người dùng; fill một lần không bắt được lỗi xóa chữ khi đang gõ dở. */
+export async function typeDate(f: Locator, vn: string) {
+  await f.clear();
+  await f.pressSequentially(vn);
+  await expect(f).toHaveValue(vn);
 }

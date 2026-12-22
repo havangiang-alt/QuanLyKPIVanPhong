@@ -7,26 +7,36 @@ import { cn } from "@/lib/utils";
 
 type Common = Omit<ComponentProps<typeof Input>, "value" | "onChange" | "type">;
 
-/** Giữ chữ người dùng đang gõ; chỉ báo giá trị ra ngoài khi đã hợp lệ. */
-function useTyped(value: string, show: (v: string) => string, parse: (t: string) => string | null) {
+/**
+ * Giữ chữ người dùng đang gõ; chỉ báo giá trị ra ngoài khi đã hợp lệ.
+ * Giá trị do chính ô này báo ra (kể cả "" khi đang gõ dở) không được ghi đè chữ đang gõ:
+ * trước đây gõ 25/12/2026 thì tới "25/12/202" ô báo "" và tự xóa, chỉ còn lại "6".
+ */
+function useTyped(value: string, show: (v: string) => string) {
   const [text, setText] = useState(() => show(value));
   const [seen, setSeen] = useState(value);
-  // Giá trị bị đổi từ bên ngoài (chọn tuần, chọn lịch…): hiển thị lại
+  const [mine, setMine] = useState<string | null>(null);
+  // Giá trị bị đổi từ bên ngoài (chọn tuần, chọn lịch, làm trống biểu mẫu…): hiển thị lại
   if (value !== seen) {
     setSeen(value);
-    if (!(parse(text) === value || (!text.trim() && !value))) setText(show(value));
+    if (value !== mine) setText(show(value));
+    setMine(null);
   }
-  return [text, setText] as const;
+  const type = (t: string, emitted: string) => {
+    setText(t);
+    setMine(emitted);
+  };
+  return [text, type] as const;
 }
 
 /** Ô ngày dd/mm/yyyy, có nút mở lịch. Giá trị là yyyy-mm-dd hoặc "" khi chưa hợp lệ. */
 export function DateInput({ value, onChange, className, disabled, ...rest }: Common & { value: string; onChange: (iso: string) => void }) {
-  const [text, setText] = useTyped(value, isoToVn, parseVnDate);
+  const [text, type] = useTyped(value, isoToVn);
   const box = useRef<HTMLInputElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const change = (t: string) => {
-    setText(t);
     const iso = t.trim() ? parseVnDate(t) : "";
+    type(t, iso ?? "");
     box.current?.setCustomValidity(iso === null ? "Nhập ngày dạng dd/mm/yyyy, ví dụ 05/03/2027." : "");
     onChange(iso ?? "");
   };
@@ -44,7 +54,7 @@ export function DateInput({ value, onChange, className, disabled, ...rest }: Com
         onChange={(e) => change(e.target.value)}
         onBlur={() => {
           const iso = parseVnDate(text);
-          if (iso) setText(isoToVn(iso));
+          if (iso) type(isoToVn(iso), iso);
         }}
         className="bg-card pr-9"
       />
@@ -75,7 +85,7 @@ export function DateInput({ value, onChange, className, disabled, ...rest }: Com
         className="pointer-events-none absolute right-0 bottom-0 size-0 opacity-0"
         onChange={(e) => {
           if (!e.target.value) return;
-          setText(isoToVn(e.target.value));
+          type(isoToVn(e.target.value), e.target.value);
           box.current?.setCustomValidity("");
           onChange(e.target.value);
         }}
@@ -86,7 +96,7 @@ export function DateInput({ value, onChange, className, disabled, ...rest }: Com
 
 /** Ô giờ: nhận 9, 9h, 9:30, 9h30, 0930; lưu dạng HH:mm. */
 export function TimeInput({ value, onChange, className, ...rest }: Common & { value: string; onChange: (hhmm: string) => void }) {
-  const [text, setText] = useTyped(value, (v) => v, parseTime);
+  const [text, type] = useTyped(value, (v) => v);
   const box = useRef<HTMLInputElement>(null);
   return (
     <Input
@@ -98,14 +108,14 @@ export function TimeInput({ value, onChange, className, ...rest }: Common & { va
       value={text}
       onChange={(e) => {
         const t = e.target.value;
-        setText(t);
         const hm = t.trim() ? parseTime(t) : "";
+        type(t, hm ?? "");
         box.current?.setCustomValidity(hm === null ? "Nhập giờ dạng 9:30 hoặc 9h30." : "");
         onChange(hm ?? "");
       }}
       onBlur={() => {
         const hm = parseTime(text);
-        if (hm) setText(hm);
+        if (hm) type(hm, hm);
       }}
       className={cn("bg-card", className)}
     />
