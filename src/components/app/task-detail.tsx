@@ -193,6 +193,7 @@ function AssignmentCard({ t, a, mine, manage }: { t: Detail; a: Asg; mine: boole
       {(files.length > 0 || t.evidenceRequired) && (
         <div className="mb-4">
           <h3 className="mb-1 text-xs text-muted-foreground">Minh chứng</h3>
+          <p className="mb-1.5 text-xs font-medium text-amber-700 dark:text-amber-400 print:hidden">Lưu ý: mỗi ảnh (JPG, PNG) tối đa {MAX_IMAGE_KB} KB; tệp PDF, DOCX, XLSX tối đa 10 MB.</p>
           {files.length ? (
             <ul className="space-y-1">
               {files.map((f) => (
@@ -286,12 +287,20 @@ function MyActions({ t, a, hasFile }: { t: Detail; a: Asg; hasFile: boolean }) {
   );
 }
 
+/** Giới hạn ảnh minh chứng, khớp MAX_IMAGE_BYTES ở máy chủ. */
+const MAX_IMAGE_KB = 512;
+
 function Upload({ assignmentId }: { assignmentId: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const send = async (files: FileList) => {
     let n = 0;
     for (const file of files) {
+      // Báo ngay, không cần tải lên mới biết ảnh quá lớn. Máy chủ vẫn kiểm tra lại.
+      if (/\.(jpe?g|png)$/i.test(file.name) && file.size > MAX_IMAGE_KB * 1024) {
+        toast.error(`${file.name}: ảnh vượt quá ${MAX_IMAGE_KB} KB. Hãy nén hoặc thu nhỏ ảnh trước khi tải lên.`);
+        continue;
+      }
       setBusy(file.name);
       try {
         const i = await call<{ id: string; uploadUrl: string }>("POST", "/evidence/upload-intent", { assignmentId, fileName: file.name, byteSize: file.size });
@@ -313,9 +322,10 @@ function Upload({ assignmentId }: { assignmentId: string }) {
   return (
     <>
       <input ref={input} type="file" multiple className="sr-only" tabIndex={-1} aria-label="Chọn tệp minh chứng" accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx,image/jpeg,image/png" onChange={(e) => e.target.files?.length && void send(e.target.files)} />
-      <Button size="sm" variant="outline" disabled={!!busy} onClick={() => input.current?.click()} title="PDF, JPG, PNG, DOCX, XLSX; mỗi tệp tối đa 10 MB">
+      <Button size="sm" variant="outline" disabled={!!busy} onClick={() => input.current?.click()} title={`PDF, JPG, PNG, DOCX, XLSX; mỗi tệp tối đa 10 MB, riêng ảnh tối đa ${MAX_IMAGE_KB} KB`}>
         <FileUp /> {busy ? `Đang tải ${busy.slice(0, 20)}…` : "Tải minh chứng"}
       </Button>
+      <span className="self-center text-xs font-medium text-amber-700 dark:text-amber-400">Ảnh tối đa {MAX_IMAGE_KB} KB</span>
     </>
   );
 }

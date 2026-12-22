@@ -172,6 +172,10 @@ describe("Thực hiện và nghiệm thu", () => {
 
     // Minh chứng: kiểm tra loại thật, dung lượng và quyền tải
     expect(code(await a.post("/evidence/upload-intent", { assignmentId: id, fileName: "virus.exe", byteSize: 10 }))).toBe("422 FILE_TYPE_NOT_ALLOWED");
+    // Ảnh tối đa 512 KB; tài liệu vẫn tối đa 10 MB
+    expect(code(await a.post("/evidence/upload-intent", { assignmentId: id, fileName: "anh.JPG", byteSize: 512 * 1024 + 1 }))).toBe("422 IMAGE_TOO_LARGE");
+    expect(ok(await a.post("/evidence/upload-intent", { assignmentId: id, fileName: "anh.png", byteSize: 512 * 1024 })).maxBytes).toBe(512 * 1024);
+    expect(ok(await a.post("/evidence/upload-intent", { assignmentId: id, fileName: "bao-cao.pdf", byteSize: 2 * 1024 * 1024 })).maxBytes).toBe(10 * 1024 * 1024);
     const fake = new TextEncoder().encode("khong phai png");
     const bad = ok(await a.post("/evidence/upload-intent", { assignmentId: id, fileName: "gia.png", byteSize: fake.length }));
     ok(await call(a.token, "PUT", `/evidence/${bad.id}/content`, fake));

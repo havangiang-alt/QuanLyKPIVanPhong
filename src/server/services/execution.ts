@@ -245,6 +245,9 @@ export async function submitAssignment(ctx: Ctx, assignmentId: string, input: z.
 
 /* ---------- Minh chứng ---------- */
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+/** Ảnh (JPG, PNG) nhỏ hơn hẳn tài liệu: mỗi ảnh tối đa 512 KB. */
+export const MAX_IMAGE_BYTES = 512 * 1024;
+const IMAGE_EXTS = ["jpg", "png"];
 const FILE_TYPES: Record<string, { mime: string; check: (b: Buffer) => boolean }> = {
   pdf: { mime: "application/pdf", check: (b) => b.subarray(0, 5).toString("latin1") === "%PDF-" },
   jpg: { mime: "image/jpeg", check: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
@@ -269,13 +272,15 @@ export async function uploadIntent(ctx: Ctx, input: z.output<typeof zUploadInten
   const type = FILE_TYPES[extOf(input.fileName)];
   if (!type) throw invalid("FILE_TYPE_NOT_ALLOWED", "Chỉ nhận tệp PDF, JPG, PNG, DOCX, XLSX.");
   if (input.byteSize > MAX_FILE_BYTES) throw invalid("FILE_TOO_LARGE", "Tệp vượt quá 10 MB.");
+  const image = IMAGE_EXTS.includes(extOf(input.fileName));
+  if (image && input.byteSize > MAX_IMAGE_BYTES) throw invalid("IMAGE_TOO_LARGE", "Ảnh vượt quá 512 KB. Hãy nén hoặc thu nhỏ ảnh trước khi tải lên.");
   const count = await db.$count(evidenceFiles, and(eq(evidenceFiles.assignmentId, a.id), eq(evidenceFiles.status, "READY")));
   if (count >= 20) throw invalid("TOO_MANY_FILES", "Mỗi việc tối đa 20 tệp minh chứng.");
   const [f] = await db
     .insert(evidenceFiles)
     .values({ assignmentId: a.id, objectKey: `${p.performanceMonth}/${randomUUID()}`, originalName: path.basename(input.fileName).replace(/[\u0000-\u001f"\\]/g, "_"), mediaType: type.mime, byteSize: input.byteSize, uploadedBy: ctx.user.id })
     .returning();
-  return { id: f!.id, uploadUrl: `/api/v1/evidence/${f!.id}/content`, maxBytes: MAX_FILE_BYTES };
+  return { id: f!.id, uploadUrl: `/api/v1/evidence/${f!.id}/content`, maxBytes: image ? MAX_IMAGE_BYTES : MAX_FILE_BYTES };
 }
 
 async function pendingFile(ctx: Ctx, id: string) {
