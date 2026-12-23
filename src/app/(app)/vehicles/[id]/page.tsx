@@ -43,7 +43,12 @@ function Body({ v }: { v: Vehicle }) {
               done="Đã ghi nhận"
               onSubmit={(x) => call("POST", `${path}/services`, { kind: str(x.kind), doneDate: str(x.done), nextDate: str(x.next) || null, nextOdo: str(x.nextOdo) || null, odometer: str(x.odo) || null, cost: str(x.cost) || null, note: str(x.note) })}
             />
-            <FormDialog label="Sửa thông tin" icon={<Pencil />} title="Sửa thông tin xe" fields={[{ name: "name", label: "Tên xe", required: true, value: d.name }, { name: "seats", label: "Số chỗ", type: "number", required: true, value: String(d.seats) }]} done="Đã cập nhật" onSubmit={(x) => call("PATCH", path, { name: str(x.name), seats: str(x.seats) })} />
+            <FormDialog label="Sửa thông tin" icon={<Pencil />} title="Sửa thông tin xe" fields={[
+                { name: "name", label: "Tên xe", required: true, value: d.name },
+                { name: "seats", label: "Số chỗ", type: "number", required: true, value: String(d.seats) },
+                { name: "odo", label: "Số km hiện tại", type: "number", required: true, value: String(d.odometer), hint: "Chỉ sửa khi nhập sai. Không sửa được khi xe đang trong chuyến." },
+                { name: "odoReason", label: "Lý do sửa số km", type: "textarea", required: true, when: (x) => str(x.odo) !== String(d.odometer) },
+              ]} done="Đã cập nhật" onSubmit={(x) => call("PATCH", path, { name: str(x.name), seats: str(x.seats), ...(str(x.odo) !== String(d.odometer) ? { odometer: str(x.odo), odometerReason: str(x.odoReason) } : {}) })} />
             {d.blockedReason
               ? <FormDialog label="Cho phép sử dụng lại" icon={<PlayCircle />} title="Cho phép sử dụng lại xe" description={`Đang tạm ngừng vì: ${d.blockedReason}`} fields={[{ name: "reason", label: "Căn cứ xe đã an toàn", type: "textarea", required: true }]} submit="Cho phép sử dụng" done="Xe đã được sử dụng lại" onSubmit={(x) => call("POST", `${path}/block`, { blocked: false, reason: str(x.reason) })} />
               : <FormDialog label="Tạm ngừng xe" icon={<Ban />} title="Tạm ngừng xe" fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]} submit="Tạm ngừng" danger done="Đã tạm ngừng xe" onSubmit={(x) => call("POST", `${path}/block`, { blocked: true, reason: str(x.reason) })} />}

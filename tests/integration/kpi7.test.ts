@@ -607,6 +607,22 @@ describe("Xe và chuyến đi", () => {
     ok(await head.post(`/vehicle-bookings/${t}/cancel`, { reason: "Kết thúc kiểm thử" }));
   });
 
+  it("sửa số km xe nhập sai: chỉ người quản lý xe, bắt buộc lý do, không sửa khi xe đang trong chuyến", async () => {
+    const [car0] = await getDb().select({ odo: vehicles.odometer }).from(vehicles).where(eq(vehicles.id, car));
+    expect((await lx1.patch(`/vehicles/${car}`, { odometer: 900, odometerReason: "Nhập sai ban đầu" })).status).toBe(403);
+    expect(code(await head.patch(`/vehicles/${car}`, { odometer: 900 }))).toBe("422 REASON_REQUIRED");
+    ok(await head.patch(`/vehicles/${car}`, { odometer: 900, odometerReason: "Nhập sai số km ban đầu" }));
+    expect(ok(await head.get(`/vehicles/${car}`)).detail.odometer).toBe(900);
+    const log = ok(await leader.get("/audit-events?entity=vehicle&action=UPDATE_ODOMETER")).items[0];
+    expect(log).toMatchObject({ reason: "Nhập sai số km ban đầu", oldData: { odometer: car0!.odo }, newData: { odometer: 900 } });
+    const t = await req(addDays(today, 9), "08:00", "09:00");
+    ok(await approve(t));
+    ok(await lx1.post(`/vehicle-bookings/${t}/dispatch`, { odoStart: 900, items }));
+    expect(code(await head.patch(`/vehicles/${car}`, { odometer: 950, odometerReason: "Sửa khi đang đi" }))).toBe("409 VEHICLE_ON_TRIP");
+    ok(await head.post(`/vehicle-bookings/${t}/cancel`, { reason: "Kết thúc kiểm thử" }));
+    ok(await head.patch(`/vehicles/${car}`, { odometer: car0!.odo, odometerReason: "Trả lại số km cho kịch bản sau" }));
+  });
+
   it("hủy được chuyến Đang đi khi chưa đến giờ khởi hành; quá giờ thì không", async () => {
     const day = addDays(today, 8);
     const [car0] = await getDb().select({ odo: vehicles.odometer }).from(vehicles).where(eq(vehicles.id, car));

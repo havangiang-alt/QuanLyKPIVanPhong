@@ -40,7 +40,7 @@ export const zVehicle = z.object({
   nextServiceDate: zDate.nullish(),
   nextServiceOdo: zKm.nullish(),
 });
-export const zVehiclePatch = z.object({ name: zText(2, 150).optional(), seats: z.coerce.number().int().min(1).max(60).optional(), inspectionUntil: zDate.nullish(), insuranceUntil: zDate.nullish(), nextServiceDate: zDate.nullish(), nextServiceOdo: zKm.nullish(), isActive: z.boolean().optional() });
+export const zVehiclePatch = z.object({ name: zText(2, 150).optional(), seats: z.coerce.number().int().min(1).max(60).optional(), inspectionUntil: zDate.nullish(), insuranceUntil: zDate.nullish(), nextServiceDate: zDate.nullish(), nextServiceOdo: zKm.nullish(), isActive: z.boolean().optional(), odometer: zKm.optional(), odometerReason: zOptText(1000) });
 export const zBlock = z.object({ blocked: z.boolean(), reason: zText(5, 1000) });
 export const zBooking = z
   .object({ vehicleId: z.guid(), tripKind: z.enum(["NORMAL", "SPECIAL"]).default("NORMAL"), purpose: zText(3, 400), destination: zText(2, 300), passengers: z.coerce.number().int().min(1).max(60).nullish(), startAt: zDateTime, endAt: zDateTime })
@@ -136,10 +136,19 @@ export async function updateVehicle(ctx: Ctx, id: string, input: z.output<typeof
   return getDb().transaction(async (tx) => {
     const lx = await assertManage(tx, ctx);
     const old = await vehicleForUpdate(tx, id);
-    const keys = (Object.keys(input) as (keyof typeof input)[]).filter((k) => input[k] !== undefined);
+    const { odometerReason, ...rest } = input;
+    const set = { ...rest };
+    if (set.odometer === old.odometer) delete set.odometer;
+    if (set.odometer !== undefined) {
+      // Sửa số km nhập sai: bắt buộc lý do; không sửa khi xe đang trong chuyến để không lệch số km lúc đi/về
+      if ((odometerReason?.trim().length ?? 0) < 5) throw invalid("REASON_REQUIRED", "Sửa số km phải ghi lý do (tối thiểu 5 ký tự).");
+      const [busy] = await tx.select({ id: vehicleBookings.id }).from(vehicleBookings).where(and(eq(vehicleBookings.vehicleId, id), eq(vehicleBookings.status, "DISPATCHED"))).limit(1);
+      if (busy) throw conflict("VEHICLE_ON_TRIP", "Xe đang trong chuyến đi. Kết thúc chuyến rồi mới sửa số km.");
+    }
+    const keys = (Object.keys(set) as (keyof typeof set)[]).filter((k) => set[k] !== undefined);
     if (!keys.length) throw invalid("NO_CHANGE", "Không có thay đổi nào.");
-    await tx.update(vehicles).set(input).where(eq(vehicles.id, id));
-    await audit(tx, ctx, { entity: "vehicle", entityId: id, departmentId: lx.id, action: "UPDATE", old: Object.fromEntries(keys.map((k) => [k, old[k]])), new: input });
+    await tx.update(vehicles).set(set).where(eq(vehicles.id, id));
+    await audit(tx, ctx, { entity: "vehicle", entityId: id, departmentId: lx.id, action: set.odometer !== undefined ? "UPDATE_ODOMETER" : "UPDATE", old: Object.fromEntries(keys.map((k) => [k, old[k]])), new: set, reason: set.odometer !== undefined ? odometerReason : undefined });
   });
 }
 
