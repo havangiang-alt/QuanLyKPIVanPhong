@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { download, type Json } from "@/lib/client";
-import { ADJUSTMENT_KIND, APPROVAL, AUTO_ACCEPT_LABEL, EXCEPTION_STATUS, EXCEPTION_TYPE, fmt, fmtDate, fmtKpi, fmtMonth, fmtNum, fmtRate, RESOLUTION, TASK_STATUS } from "@/lib/labels";
+import { ADJUSTMENT_KIND, APPROVAL, autoReviewText, EXCEPTION_STATUS, EXCEPTION_TYPE, fmt, fmtDate, fmtKpi, fmtMonth, fmtNum, fmtRate, RESOLUTION, TASK_STATUS } from "@/lib/labels";
 import type { MonthSheet } from "@/server/services/monthly";
 import { DataTable } from "./data-table";
 import { Notice, Section } from "./page";
@@ -89,7 +89,7 @@ export function TaskLines({ r }: { r: Row }) {
         { key: "g", header: "Điểm giao", num: true, cell: (t) => fmt(t.assignedPoints) },
         { key: "r", header: "Nghiệm thu", num: true, cell: (t) => fmtRate(t.rate) },
         { key: "a", header: "Điểm đạt", num: true, cell: (t) => fmt(t.awardedPoints) },
-        { key: "t", header: "Trạng thái", cell: (t) => <>{TASK_STATUS[t.status] ?? t.status}{t.acceptanceMode === "AUTO_NO_EXCEPTION" && <span className="block text-xs text-muted-foreground">{AUTO_ACCEPT_LABEL}</span>}{t.submittedLate && <span className="block text-xs text-muted-foreground">Nộp sau hạn</span>}</> },
+        { key: "t", header: "Trạng thái", cell: (t) => <>{TASK_STATUS[t.status] ?? t.status}{(t.acceptanceMode === "AUTO_NO_EXCEPTION" || t.acceptanceMode === "AUTO_DAILY") && <span className="block text-xs text-muted-foreground">{autoReviewText(t.acceptanceMode)}</span>}{t.submittedLate && <span className="block text-xs text-muted-foreground">Nộp sau hạn</span>}</> },
       ]}
     />
   );

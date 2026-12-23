@@ -1,0 +1,3 @@
+ALTER TABLE "task_reviews" DROP CONSTRAINT "reviews_mode_ck";--> statement-breakpoint
+ALTER TABLE "departments" ADD COLUMN "auto_complete_since" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "task_reviews" ADD CONSTRAINT "reviews_mode_ck" CHECK (("task_reviews"."mode" = 'MANUAL' AND "task_reviews"."reviewed_by" IS NOT NULL) OR ("task_reviews"."mode" IN ('AUTO_NO_EXCEPTION','AUTO_DAILY') AND "task_reviews"."reviewed_by" IS NULL));

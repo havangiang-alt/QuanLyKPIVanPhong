@@ -1,7 +1,7 @@
 "use client";
 import {
   Bell, BookOpenCheck, Building2, CalendarClock, CalendarDays, CalendarRange, Car, ChartColumn, ClipboardCheck, ClipboardList, FileClock, FileSpreadsheet, Gauge, History, IdCard, Lightbulb, ListChecks, Megaphone, ListTodo, ReceiptText, SearchCheck, Users,
-  LogOut, type LucideIcon, Menu, MessageSquareWarning, PanelLeftClose, PanelLeftOpen, Repeat2, Scale, ShieldAlert, SlidersHorizontal, Stamp, Target, UserCog, UserRound,
+  LogOut, type LucideIcon, Menu, MessageSquareWarning, PanelLeftClose, PanelLeftOpen, Repeat2, Scale, ShieldAlert, Shuffle, SlidersHorizontal, Stamp, Target, UserCog, UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -46,6 +46,7 @@ const groups = (me: Me): { title: string; items: Item[] }[] => {
         { href: "/tasks", label: "Danh sách công việc", icon: ClipboardList },
         { href: "/work-templates", label: "Lịch việc lặp lại", icon: Repeat2 },
         { href: "/reviews/queue", label: "Chờ nghiệm thu", icon: ClipboardCheck },
+        { href: "/reviews/spot-check", label: "Kiểm tra ngẫu nhiên", icon: Shuffle },
         { href: "/appeals/manage", label: "Xử lý khiếu nại", icon: Scale },
       ],
     });

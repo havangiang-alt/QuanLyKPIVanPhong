@@ -36,6 +36,8 @@ export const zDepartmentPatch = z.object({
   isActive: z.boolean().optional(),
   planningMode: z.enum(["PROPOSAL", "RECURRING"]).optional(),
   positions: z.array(zText(2, 150)).optional(),
+  /** Tự hoàn thành 100% cuối ngày khi nhân viên không nộp; trưởng phòng kiểm tra ngẫu nhiên */
+  autoCompleteDaily: z.boolean().optional(),
 });
 
 export async function listDepartments() {
@@ -76,10 +78,13 @@ export async function updateDepartment(ctx: Ctx, id: string, input: z.output<typ
       const n = await tx.$count(employees, and(eq(employees.departmentId, id), ne(employees.employmentStatus, "INACTIVE")));
       if (n) throw conflict("DEPARTMENT_IN_USE", `Bộ phận còn ${n} nhân sự đang làm việc, chưa thể ngừng sử dụng.`);
     }
-    const { positions: names, ...rest } = input;
-    if (Object.keys(rest).length) await tx.update(departments).set(rest).where(eq(departments.id, id));
+    const { positions: names, autoCompleteDaily, ...rest } = input;
+    // Bật lại khi đang bật thì giữ mốc cũ; chỉ việc có hạn từ mốc này mới được tự hoàn thành
+    const since = autoCompleteDaily === undefined ? undefined : autoCompleteDaily ? (old.autoCompleteSince ?? new Date()) : null;
+    const set = { ...rest, ...(since !== undefined ? { autoCompleteSince: since } : {}) };
+    if (Object.keys(set).length) await tx.update(departments).set(set).where(eq(departments.id, id));
     if (names) await syncPositions(tx, id, names);
-    await audit(tx, ctx, { entity: "department", entityId: id, departmentId: id, action: "UPDATE", old: { name: old.name, isActive: old.isActive }, new: input });
+    await audit(tx, ctx, { entity: "department", entityId: id, departmentId: id, action: "UPDATE", old: { name: old.name, isActive: old.isActive, autoCompleteSince: old.autoCompleteSince }, new: { ...input, ...(since !== undefined ? { autoCompleteSince: since } : {}) } });
   });
 }
 

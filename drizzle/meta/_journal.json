@@ -50,6 +50,13 @@
       "when": 1797351403229,
       "tag": "0006_backfill_tasks",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797955643462,
+      "tag": "0007_auto_complete_daily",
+      "breakpoints": true
     }
   ]
 }

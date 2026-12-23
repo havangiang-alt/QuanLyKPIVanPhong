@@ -73,6 +73,11 @@ export const departments = pgTable("departments", {
   sortOrder: integer().notNull().default(0),
   isActive: boolean().notNull().default(true),
   planningMode: varchar({ length: 12 }).$type<PlanningMode>().notNull().default("RECURRING"),
+  /**
+   * Nhóm đặc thù (ví dụ tạp vụ): hết ngày hạn mà nhân viên chưa nộp thì hệ thống tự hoàn thành 100%, trưởng phòng kiểm tra ngẫu nhiên.
+   * NULL = không áp dụng. Chỉ áp dụng cho việc có hạn từ thời điểm bật, không đụng việc tồn trước đó.
+   */
+  autoCompleteSince: ts(),
   createdAt: createdAt(),
 });
 
@@ -587,6 +592,8 @@ export const evidenceFiles = pgTable(
   (t) => [index().on(t.assignmentId), check("evidence_size_ck", sql`${t.byteSize} > 0`)],
 );
 
+/** AUTO_NO_EXCEPTION: tự nghiệm thu việc đã nộp; AUTO_DAILY: tự hoàn thành việc nhóm đặc thù không nộp trong ngày */
+export type ReviewMode = "MANUAL" | "AUTO_NO_EXCEPTION" | "AUTO_DAILY";
 export const taskReviews = pgTable(
   "task_reviews",
   {
@@ -598,7 +605,7 @@ export const taskReviews = pgTable(
     acceptanceRate: numeric({ precision: 5, scale: 4 }),
     awardedPointsSnapshot: points().notNull().default("0"),
     comment: text(),
-    mode: varchar({ length: 20 }).$type<"MANUAL" | "AUTO_NO_EXCEPTION">().notNull().default("MANUAL"),
+    mode: varchar({ length: 20 }).$type<ReviewMode>().notNull().default("MANUAL"),
     criteriaResults: jsonb().$type<(Criterion & { passed: boolean })[]>(),
     /** NULL chỉ khi hệ thống tự nghiệm thu, không ghi nhận ngoại lệ */
     reviewedBy: uuid().references(() => users.id),
@@ -610,7 +617,7 @@ export const taskReviews = pgTable(
     unique().on(t.assignmentId, t.reviewVersion),
     check("reviews_rate_ck", sql`${t.acceptanceRate} IS NULL OR ${t.acceptanceRate} BETWEEN 0 AND 1`),
     check("reviews_points_ck", sql`${t.awardedPointsSnapshot} >= 0`),
-    check("reviews_mode_ck", sql`(${t.mode} = 'MANUAL' AND ${t.reviewedBy} IS NOT NULL) OR (${t.mode} = 'AUTO_NO_EXCEPTION' AND ${t.reviewedBy} IS NULL)`),
+    check("reviews_mode_ck", sql`(${t.mode} = 'MANUAL' AND ${t.reviewedBy} IS NOT NULL) OR (${t.mode} IN ('AUTO_NO_EXCEPTION','AUTO_DAILY') AND ${t.reviewedBy} IS NULL)`),
     check(
       "reviews_outcome_ck",
       sql`(${t.outcome} = 'ACCEPT' AND ${t.acceptanceRate} IS NOT NULL) OR (${t.outcome} = 'RETURN_FOR_REVISION' AND ${t.acceptanceRate} IS NULL)`,

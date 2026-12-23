@@ -152,3 +152,28 @@ test("xóa kế hoạch tuần nháp chưa có việc", async ({ browser }) => {
   await head.waitForURL((u) => u.pathname === "/work-plans");
   expect((await api(head, "GET", `/work-plans/${plan.id}`)).status).toBe(404);
 });
+
+test("quản trị bật tự hoàn thành cuối ngày cho nhóm Tạp vụ; trưởng phòng mở màn hình kiểm tra ngẫu nhiên", async ({ browser }) => {
+  const admin = await login(browser, "admin.demo");
+  await admin.goto("/admin/departments");
+  const row = admin.getByRole("row", { name: /Tạp vụ/ }).first();
+  await expect(row.getByText("Không", { exact: true })).toBeVisible();
+  await row.getByRole("button", { name: "Sửa" }).click();
+  await admin.getByRole("dialog").getByLabel(/Tự động hoàn thành 100% cuối ngày/).check();
+  await dialog(admin, "Lưu");
+  await expect(row.getByText(/^Áp dụng từ/)).toBeVisible();
+  // Nhóm khác không bị ảnh hưởng
+  await expect(admin.getByRole("cell", { name: /^Áp dụng từ/ })).toHaveCount(1);
+
+  const head = await login(browser, "truongphong.hc");
+  await head.goto("/dashboard");
+  await head.getByRole("link", { name: "Kiểm tra ngẫu nhiên" }).first().click();
+  await expect(head.getByRole("heading", { name: "Kiểm tra ngẫu nhiên" })).toBeVisible();
+  await expect(head.getByText("Không có việc tự hoàn thành nào chờ kiểm tra trong tháng này.")).toBeVisible();
+  await head.screenshot({ path: `${SHOTS}/26-kiem-tra-ngau-nhien.png` });
+
+  await row.getByRole("button", { name: "Sửa" }).click();
+  await admin.getByRole("dialog").getByLabel(/Tự động hoàn thành 100% cuối ngày/).uncheck();
+  await dialog(admin, "Lưu");
+  await expect(row.getByText("Không", { exact: true })).toBeVisible();
+});

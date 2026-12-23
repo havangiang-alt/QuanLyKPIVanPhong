@@ -13,7 +13,7 @@ import { notFound } from "@/lib/errors";
 import {
   ADJUSTMENT_KIND,
   APPEAL_STATUS,
-  AUTO_ACCEPT_LABEL,
+  autoReviewText,
   CANCEL_KIND,
   EXCEPTION_STATUS,
   EXCEPTION_TYPE,
@@ -45,7 +45,7 @@ export const zFormat = z.object({ format: z.enum(["pdf", "xlsx", "csv"]) });
 const plain = (v: string | null) => (v === null ? null : new Decimal(v).toFixed());
 const gradeText = (r: ScoreRow) => (r.evaluation === "NOT_EVALUATED_VALID_ABSENCE" ? NOT_EVALUATED : r.grade);
 const isKpi7 = (p: ReportPayload) => p.sheet.policy.calcMode === "KPI7";
-const reviewerText = (t: ScoreRow["tasks"][number]) => (t.acceptanceMode === "AUTO_NO_EXCEPTION" ? AUTO_ACCEPT_LABEL : t.reviewer);
+const reviewerText = (t: ScoreRow["tasks"][number]) => (t.acceptanceMode === "AUTO_NO_EXCEPTION" || t.acceptanceMode === "AUTO_DAILY" ? autoReviewText(t.acceptanceMode) : t.reviewer);
 const notes = (r: ScoreRow, p: ReportPayload) => [r.exceptionNote, r.groupSlices?.map((g) => `${g.departmentName} ${fmtDate(g.from)}–${fmtDate(g.to)}: giao ${fmt(g.assignedPoints)}, đạt ${fmt(g.awardedPoints)}`).join("; "), p.employeeNotes[r.employeeId]].filter(Boolean).join("; ");
 
 export async function exportReport(ctx: Ctx, id: string, format: ExportFormat): Promise<FileOut & { sha256: string }> {

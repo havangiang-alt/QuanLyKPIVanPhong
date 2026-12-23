@@ -22,9 +22,9 @@ import {
 } from "@/db/schema";
 import { CANCEL_KINDS, type TaskStatus, TASK_STATUSES } from "@/domain/constants";
 import { assertCriteria, awardedPoints, Decimal } from "@/domain/kpi";
-import { performanceMonthOf, vnDate } from "@/domain/time";
+import { addDays, fromVn, performanceMonthOf, vnDate } from "@/domain/time";
 import { aggregateStatus, allowedTransitions, CANCELLABLE, findTransition } from "@/domain/transitions";
-import { AUTO_ACCEPT_LABEL } from "@/lib/labels";
+import { AUTO_DAILY_LABEL, autoReviewText } from "@/lib/labels";
 import { conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import { zDate, zDateTime, zDecimal, zOptText, zText } from "../api";
 import { audit, notifyEmployees, notifyManagers, notifyRole } from "../audit";
@@ -151,7 +151,7 @@ export async function getTaskDetail(ctx: Ctx, packageId: string) {
     timeline: timeline.map((t) => ({ ...t.e, actor: t.actor ?? "Hệ thống" })),
     files,
     submissions,
-    reviews: reviews.map((r) => ({ ...r.r, reviewer: r.reviewer ?? AUTO_ACCEPT_LABEL })),
+    reviews: reviews.map((r) => ({ ...r.r, reviewer: r.reviewer ?? autoReviewText(r.r.mode) })),
     decisions: decisions.map((d) => ({ ...d.d, decidedByName: d.by })),
     findings: manager ? findings : [],
     transitions: Object.fromEntries(
@@ -341,7 +341,7 @@ export async function insertReview(
   tx: Conn,
   ctx: Ctx | null,
   r: { a: Asg; p: Pkg },
-  v: { outcome: "ACCEPT" | "RETURN_FOR_REVISION"; rate: string | null; comment: string | null; appealId?: string; criteriaResults?: ReturnType<typeof assertCriteria> },
+  v: { outcome: "ACCEPT" | "RETURN_FOR_REVISION"; rate: string | null; comment: string | null; appealId?: string; criteriaResults?: ReturnType<typeof assertCriteria>; autoMode?: "AUTO_DAILY" },
 ) {
   const [policy] = r.p.policyId ? await tx.select().from(kpiPolicies).where(eq(kpiPolicies.id, r.p.policyId)) : [];
   if (!policy) throw conflict("UNAPPROVED_POLICY", "Công việc chưa gắn chính sách KPI được duyệt.");
@@ -358,7 +358,7 @@ export async function insertReview(
       acceptanceRate: v.rate,
       awardedPointsSnapshot: awarded,
       comment: v.comment,
-      mode: ctx ? "MANUAL" : "AUTO_NO_EXCEPTION",
+      mode: ctx ? "MANUAL" : (v.autoMode ?? "AUTO_NO_EXCEPTION"),
       criteriaResults: v.criteriaResults ?? null,
       reviewedBy: ctx?.user.id ?? null,
       supersedesReviewId: r.a.currentReviewId,
@@ -406,6 +406,79 @@ export async function correctReviewTx(tx: Conn, ctx: Ctx, assignmentId: string, 
   await log(tx, ctx, { packageId: r.p.id, assignmentId, kind: "REVIEW", note: `Lãnh đạo hiệu chỉnh ${pct(old!.acceptanceRate!)} → ${pct(rate)}: ${reason}`, meta: { rate, awardedPoints: review.awardedPointsSnapshot, reviewVersion: review.reviewVersion } });
   await audit(tx, ctx, { entity: "review", entityId: review.id, departmentId: r.p.departmentId, action: "CORRECT", old: { rate: old!.acceptanceRate, awardedPoints: old!.awardedPointsSnapshot }, new: { assignmentId, rate, awardedPoints: review.awardedPointsSnapshot }, reason });
   return review;
+}
+
+/* ---------- Kiểm tra ngẫu nhiên việc tự hoàn thành cuối ngày ---------- */
+export const zSpotCheck = z.object({ acceptanceRate: zDecimal, comment: zOptText(4000) });
+
+/**
+ * Trưởng phòng/phụ trách nhóm kiểm tra tại hiện trường việc hệ thống đã tự hoàn thành 100%:
+ * giữ 100% (xác nhận đạt) hoặc hạ mức. Tạo bản nghiệm thu mới thay thế, giữ bản tự động; điểm chênh lệch ghi vào sổ.
+ */
+export async function spotCheckAssignment(ctx: Ctx, assignmentId: string, input: z.output<typeof zSpotCheck>) {
+  return getDb().transaction(async (tx) => {
+    const r = await assignmentForUpdate(tx, assignmentId, managerOnly(ctx), false);
+    assertNotSelf(ctx.user, r.a.employeeId);
+    const [old] = r.a.currentReviewId ? await tx.select().from(taskReviews).where(eq(taskReviews.id, r.a.currentReviewId)) : [];
+    if (r.a.progressStatus !== "DA_NGHIEM_THU" || old?.mode !== "AUTO_DAILY")
+      throw conflict("INVALID_TRANSITION", "Chỉ kiểm tra việc hệ thống tự hoàn thành cuối ngày và chưa được kiểm tra.");
+    const rate = input.acceptanceRate;
+    const comment = input.comment?.trim() || null;
+    if (new Decimal(rate).lt(1) && (comment?.length ?? 0) < 5)
+      throw invalid("REASON_REQUIRED", "Hạ mức hoàn thành phải ghi kết quả kiểm tra thực tế (tối thiểu 5 ký tự).");
+    const review = await insertReview(tx, ctx, r, { outcome: "ACCEPT", rate, comment: comment ?? "Kiểm tra thực tế: đạt yêu cầu" });
+    await setAssignment(tx, assignmentId, { currentReviewId: review.id });
+    const delta = new Decimal(review.awardedPointsSnapshot).minus(old.awardedPointsSnapshot);
+    if (!delta.isZero()) await postLedger(tx, r, "CORRECT", review.id, delta.toFixed(6));
+    const changed = !new Decimal(old.acceptanceRate!).eq(rate);
+    const note = changed ? `Kiểm tra ngẫu nhiên: ${pct(old.acceptanceRate!)} → ${pct(rate)}${comment ? `: ${comment}` : ""}` : `Kiểm tra ngẫu nhiên: xác nhận đạt ${pct(rate)}${comment ? `: ${comment}` : ""}`;
+    await log(tx, ctx, { packageId: r.p.id, assignmentId, kind: "REVIEW", note, meta: { rate, awardedPoints: review.awardedPointsSnapshot, reviewVersion: review.reviewVersion, spotCheck: true } });
+    await audit(tx, ctx, { entity: "review", entityId: review.id, departmentId: r.p.departmentId, action: "SPOT_CHECK", old: { rate: old.acceptanceRate, awardedPoints: old.awardedPointsSnapshot }, new: { assignmentId, rate, awardedPoints: review.awardedPointsSnapshot }, reason: comment });
+    if (changed) await notifyEmployees(tx, [r.a.employeeId], { type: "REVIEWED", title: `Kiểm tra thực tế, cập nhật ${pct(rate)}: ${r.p.title}`, body: comment ?? undefined, url: `/my/tasks/${r.p.id}` });
+    return { reviewId: review.id, acceptanceRate: rate, awardedPoints: review.awardedPointsSnapshot };
+  });
+}
+
+export const zSpotCheckQuery = z.object({ departmentId: z.guid().optional(), from: zDate.optional(), to: zDate.optional(), checked: z.enum(["1"]).optional() });
+
+/** Việc tự hoàn thành cuối ngày: chưa kiểm tra (mặc định) hoặc đã kiểm tra. */
+export async function spotCheckList(ctx: Ctx, q: z.output<typeof zSpotCheckQuery>) {
+  const scope = readableDeptIds(ctx.user);
+  if (scope && !scope.length) throw forbidden();
+  if (q.departmentId && !canReadDept(ctx.user, q.departmentId)) throw forbidden();
+  const depts = q.departmentId ? [q.departmentId] : scope;
+  const current = q.checked
+    ? sql`EXISTS (SELECT 1 FROM task_assignments ta JOIN task_reviews cr ON cr.id = ta.current_review_id JOIN task_reviews pr ON pr.id = cr.supersedes_review_id WHERE ta.work_package_id = ${workPackages.id} AND cr.mode = 'MANUAL' AND pr.mode = 'AUTO_DAILY')`
+    : sql`EXISTS (SELECT 1 FROM task_assignments ta JOIN task_reviews cr ON cr.id = ta.current_review_id WHERE ta.work_package_id = ${workPackages.id} AND cr.mode = 'AUTO_DAILY')`;
+  const rows = await taskRows(getDb(), [
+    depts ? inArray(workPackages.departmentId, depts) : undefined,
+    q.from ? sql`${workPackages.dueAt} >= ${fromVn(q.from)}` : undefined,
+    q.to ? sql`${workPackages.dueAt} < ${fromVn(addDays(q.to, 1))}` : undefined,
+    current,
+  ]);
+  const db = getDb();
+  const ids = rows.flatMap((p) => p.assignments.map((a) => a.id));
+  // Bản nghiệm thu đang hiệu lực và bản ngay trước nó: biết việc nào là tự hoàn thành, ai đã kiểm tra
+  const reviews = ids.length
+    ? await db
+        .select({ assignmentId: taskAssignments.id, mode: taskReviews.mode, prevMode: sql<string | null>`(SELECT pr.mode FROM task_reviews pr WHERE pr.id = ${taskReviews.supersedesReviewId})`, comment: taskReviews.comment, reviewedAt: taskReviews.reviewedAt, reviewer: users.displayName })
+        .from(taskAssignments)
+        .innerJoin(taskReviews, eq(taskReviews.id, taskAssignments.currentReviewId))
+        .leftJoin(users, eq(users.id, taskReviews.reviewedBy))
+        .where(inArray(taskAssignments.id, ids))
+    : [];
+  const byId = new Map(reviews.map((r) => [r.assignmentId, r]));
+  const items = rows
+    .flatMap((p) =>
+      p.assignments
+        .filter((a) => {
+          const r = byId.get(a.id);
+          return q.checked ? r?.mode === "MANUAL" && r.prevMode === "AUTO_DAILY" : r?.mode === "AUTO_DAILY";
+        })
+        .map((a) => ({ ...p, assignments: undefined, assignment: a, check: byId.get(a.id)! })),
+    )
+    .sort((a, b) => b.dueAt.getTime() - a.dueAt.getTime());
+  return { items, total: items.length, label: AUTO_DAILY_LABEL };
 }
 
 export async function reviewQueue(ctx: Ctx, departmentId?: string) {

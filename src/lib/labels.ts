@@ -77,6 +77,9 @@ export const FINDING: Record<string, string> = { OPEN: "Chờ khắc phục", RE
 export const PROPOSAL: Record<string, string> = { SUBMITTED: "Chờ duyệt", APPROVED: "Đã duyệt", REJECTED: "Từ chối", WITHDRAWN: "Đã rút" };
 export const SERVICE_KIND: Record<string, string> = { MAINTENANCE: "Bảo dưỡng", INSPECTION: "Đăng kiểm", INSURANCE: "Bảo hiểm", REPAIR: "Sửa chữa" };
 export const AUTO_ACCEPT_LABEL = "Tự động nghiệm thu – không ghi nhận ngoại lệ";
+export const AUTO_DAILY_LABEL = "Tự hoàn thành cuối ngày (nhân viên không cập nhật)";
+/** Người/cách nghiệm thu hiển thị khi không có người duyệt */
+export const autoReviewText = (mode: string | null | undefined) => (mode === "AUTO_DAILY" ? AUTO_DAILY_LABEL : AUTO_ACCEPT_LABEL);
 
 type Num = string | number | null | undefined;
 const empty = (v: Num): v is null | undefined | "" => v === null || v === undefined || v === "";

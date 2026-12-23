@@ -5,9 +5,10 @@
 import { and, eq, inArray, lt, lte, sql } from "drizzle-orm";
 import { type Conn, getDb } from "@/db";
 import { departments, employees, jobRuns, taskAssignments, userRoles, users, workPackages, workTemplates } from "@/db/schema";
-import { addDays, isoWeekday, vnDate, weekStartOf } from "@/domain/time";
+import { addDays, fromVn, isoWeekday, vnDate, weekStartOf } from "@/domain/time";
+import { KpiRuleError } from "@/domain/kpi";
 import { AppError } from "@/lib/errors";
-import { AUTO_ACCEPT_LABEL } from "@/lib/labels";
+import { AUTO_ACCEPT_LABEL, AUTO_DAILY_LABEL } from "@/lib/labels";
 import { audit, notifyEmployees, notifyManagers } from "../audit";
 import { type Ctx, loadUserById } from "../session";
 import { insertReview, log, postLedger, refreshPackage, setAssignment } from "./execution";
@@ -105,12 +106,67 @@ export async function autoAccept(now = new Date()) {
   return { accepted, skipped };
 }
 
+/**
+ * Nhóm được bật "Tự hoàn thành cuối ngày" (ví dụ tạp vụ): hết ngày hạn mà nhân viên chưa nộp kết quả
+ * thì hệ thống tự hoàn thành 100%. Trưởng phòng kiểm tra ngẫu nhiên và hạ mức nếu thực tế không đạt.
+ * Không áp dụng: nhóm không bật, việc bắt buộc minh chứng, việc đang chờ xử lý/tạm dừng/đã nộp/đã hủy, việc có lỗi chất lượng chưa xử lý.
+ */
+export async function autoCompleteDaily(now = new Date()) {
+  const db = getDb();
+  // Chạy lúc 06:00: mọi việc có hạn trước 00:00 hôm nay (giờ Việt Nam) đã hết ngày
+  const cutoff = fromVn(vnDate(now));
+  const eligible = and(
+    sql`${departments.autoCompleteSince} IS NOT NULL`,
+    sql`${workPackages.dueAt} >= ${departments.autoCompleteSince}`,
+    eq(workPackages.publishState, "PUBLISHED"),
+    eq(workPackages.evidenceRequired, false),
+    lt(workPackages.dueAt, cutoff),
+    inArray(taskAssignments.progressStatus, ["CHUA_THUC_HIEN", "DANG_THUC_HIEN"]),
+    sql`${taskAssignments.submittedAt} IS NULL`,
+    sql`NOT EXISTS (SELECT 1 FROM quality_findings f WHERE f.work_package_id = ${workPackages.id} AND f.status <> 'DISMISSED')`,
+  );
+  const join = (conn: Conn) =>
+    conn
+      .select({ a: taskAssignments, p: workPackages, e: employees })
+      .from(taskAssignments)
+      .innerJoin(workPackages, eq(workPackages.id, taskAssignments.workPackageId))
+      .innerJoin(departments, eq(departments.id, workPackages.departmentId))
+      .innerJoin(employees, eq(employees.id, taskAssignments.employeeId));
+  const list = await join(db).where(eligible).limit(1000);
+  let completed = 0;
+  const skipped: string[] = [];
+  for (const x of list) {
+    try {
+      await db.transaction(async (tx) => {
+        await assertPeriodsWritable(tx, x.p.departmentId, [x.a.employeeId], x.p.performanceMonth);
+        await tx.execute(sql`SELECT id FROM work_packages WHERE id = ${x.p.id} FOR UPDATE`);
+        // Đọc lại sau khi khóa: nhân viên có thể vừa nộp, trưởng phòng có thể vừa hủy hoặc tắt chế độ
+        const [r] = await join(tx).where(and(eligible, eq(taskAssignments.id, x.a.id)));
+        if (!r) return;
+        const review = await insertReview(tx, null, r, { outcome: "ACCEPT", rate: "1", comment: AUTO_DAILY_LABEL, autoMode: "AUTO_DAILY" });
+        await setAssignment(tx, r.a.id, { progressStatus: "DA_NGHIEM_THU", progressPercent: 100, currentReviewId: review.id });
+        await postLedger(tx, r, "ACCEPT", review.id, review.awardedPointsSnapshot);
+        await log(tx, null, { packageId: r.p.id, assignmentId: r.a.id, kind: "REVIEW", from: r.a.progressStatus, to: "DA_NGHIEM_THU", percent: 100, note: AUTO_DAILY_LABEL, meta: { rate: "1", awardedPoints: review.awardedPointsSnapshot, mode: "AUTO_DAILY" } });
+        await refreshPackage(tx, r.p.id);
+        await audit(tx, null, { entity: "review", entityId: review.id, departmentId: r.p.departmentId, action: "AUTO_COMPLETE", new: { assignmentId: r.a.id, awardedPoints: review.awardedPointsSnapshot } });
+        await notifyEmployees(tx, [r.a.employeeId], { type: "REVIEWED", title: `${AUTO_DAILY_LABEL}: ${r.p.title}`, url: `/my/tasks/${r.p.id}` });
+        completed++;
+      });
+    } catch (e) {
+      if (!(e instanceof AppError) && !(e instanceof KpiRuleError)) throw e;
+      skipped.push(`${x.p.title} – ${x.e.fullName}: ${e.message}`);
+    }
+  }
+  return { completed, skipped };
+}
+
 export async function runJobs() {
   const db = getDb();
   const out: Record<string, unknown> = {};
   const jobs: [string, () => Promise<unknown>][] = [
     ["recurringDrafts", () => recurringDrafts()],
     ["autoAccept", () => autoAccept()],
+    ["autoCompleteDaily", () => autoCompleteDaily()],
     ["vehicleAlerts", async () => ({ vehicles: await vehicleAlerts(db) })],
   ];
   for (const [name, run] of jobs) {

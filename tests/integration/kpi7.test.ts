@@ -3,12 +3,13 @@ import { and, eq, sql } from "drizzle-orm";
 import ExcelJS from "exceljs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { closeDb, getDb } from "@/db";
-import { jobVersions, kpiPolicies, qualityFindings, shifts, taskAssignments, taskReviews, taskScoreLedger, vehicleBookings, workPackages } from "@/db/schema";
+import { departments, jobVersions, kpiPolicies, qualityFindings, shifts, taskAssignments, taskReviews, taskScoreLedger, vehicleBookings, workPackages } from "@/db/schema";
 import { Decimal } from "@/domain/kpi";
 import { addDays, fromVn, vnDate, vnMonth, weekStartOf } from "@/domain/time";
 import { SAFETY_ITEMS } from "@/lib/vehicle-items";
 import { seedReference } from "@/server/seed";
-import { autoAccept, recurringDrafts, runJobs } from "@/server/services/jobs";
+import { AUTO_DAILY_LABEL } from "@/lib/labels";
+import { autoAccept, autoCompleteDaily, recurringDrafts, runJobs } from "@/server/services/jobs";
 import { createSession } from "@/server/session";
 import { Actor, actor, call, code, ok } from "./helpers";
 
@@ -401,6 +402,84 @@ describe("Việc định kỳ và tự nghiệm thu", () => {
     ok(await accept(dirty.id, "0.5", { criteriaPassed: null }));
     ok(await accept(late.id, "0.7", { criteriaPassed: null }));
     expect(await runJobs()).toHaveProperty("vehicleAlerts");
+  });
+
+  it("tự hoàn thành cuối ngày: chỉ nhóm được bật, chỉ việc chưa nộp; trưởng phòng kiểm tra ngẫu nhiên và hạ mức", async () => {
+    // Chỉ quản trị hệ thống bật/tắt chế độ cho nhóm
+    expect((await head.patch(`/departments/${dept.TV}`, { autoCompleteDaily: true })).status).toBe(403);
+    ok(await it_.patch(`/departments/${dept.TV}`, { autoCompleteDaily: true }));
+    const since = ok(await head.get("/departments")).items.find((d: J) => d.id === dept.TV).autoCompleteSince;
+    expect(since).toBeTruthy();
+    ok(await it_.patch(`/departments/${dept.TV}`, { autoCompleteDaily: true }));
+    expect(ok(await head.get("/departments")).items.find((d: J) => d.id === dept.TV).autoCompleteSince).toBe(since);
+
+    const today = vnDate();
+    const day = addDays(today, -2);
+    const mk = async (dep: "TV" | "HC", scopeKey: string, due = day, jobCode = dep === "TV" ? "TAP.02" : "SK.02") => {
+      const t = ok(await head.post("/tasks", body([dep === "TV" ? tv1 : hc1], { departmentCode: dep, jobCode, workWeekStart: "2028-03-20", startAt: at("2028-03-20", "08:00"), dueAt: at("2028-03-24"), scopeKey, title: `Ca ${scopeKey}` })));
+      await getDb().update(workPackages).set({ workWeekStart: weekStartOf(due), startAt: fromVn(due, "06:00"), dueAt: fromVn(due, "17:00") }).where(eq(workPackages.id, t.id));
+      return { taskId: t.id as string, id: ok(await head.get(`/tasks/${t.id}`)).assignments[0].id as string };
+    };
+    const idle = await mk("TV", "Sảnh A");
+    const doing = await mk("TV", "Sảnh B");
+    ok(await tv1.post(`/me/tasks/${doing.id}/progress`, { status: "DANG_THUC_HIEN", percent: 60 }));
+    const sent = await mk("TV", "Sảnh C");
+    await submit(tv1, sent.id);
+    const proof = await mk("TV", "Sảnh D");
+    await getDb().update(workPackages).set({ evidenceRequired: true }).where(eq(workPackages.id, proof.taskId));
+    const future = await mk("TV", "Sảnh E", addDays(today, 1));
+    const old = await mk("TV", "Sảnh F", addDays(today, -40));
+    const other = await mk("HC", "Hồ sơ G");
+    // Mốc bật ở sau việc cũ: việc tồn trước khi bật không bị đụng
+    await getDb().update(departments).set({ autoCompleteSince: fromVn(addDays(today, -10)) }).where(eq(departments.id, dept.TV!));
+
+    const before = await ledgerOf(sent.id);
+    expect(await autoCompleteDaily()).toMatchObject({ completed: 2 });
+    expect(await autoCompleteDaily()).toMatchObject({ completed: 0 });
+    for (const x of [idle, doing]) {
+      const [a] = await getDb().select().from(taskAssignments).where(eq(taskAssignments.id, x.id));
+      expect(a).toMatchObject({ progressStatus: "DA_NGHIEM_THU", progressPercent: 100 });
+      const [r] = await getDb().select().from(taskReviews).where(eq(taskReviews.id, a!.currentReviewId!));
+      expect(r).toMatchObject({ mode: "AUTO_DAILY", reviewedBy: null, acceptanceRate: "1.0000" });
+    }
+    const pts = (await ledgerOf(idle.id))[0]![1] as number;
+    expect(pts).toBeGreaterThan(0);
+    expect(await ledgerOf(sent.id)).toEqual(before);
+    for (const x of [sent, proof, future, old, other]) {
+      const [a] = await getDb().select().from(taskAssignments).where(eq(taskAssignments.id, x.id));
+      expect(a!.progressStatus).not.toBe("DA_NGHIEM_THU");
+    }
+    expect(ok(await tv1.get(`/tasks/${idle.taskId}`)).reviews[0].reviewer).toBe(AUTO_DAILY_LABEL);
+
+    // Danh sách kiểm tra ngẫu nhiên: chỉ người quản lý
+    expect((await tv1.get(`/reviews/spot-check?departmentId=${dept.TV}`)).status).toBe(403);
+    const pending = ok(await head.get(`/reviews/spot-check?departmentId=${dept.TV}&from=${day}&to=${day}`)).items as J[];
+    expect(pending.map((i) => i.assignment.id).sort()).toEqual([idle.id, doing.id].sort());
+
+    expect(code(await head.post(`/reviews/${idle.id}/spot-check`, { acceptanceRate: "0.5" }))).toBe("422 REASON_REQUIRED");
+    expect(code(await tv1.post(`/reviews/${idle.id}/spot-check`, { acceptanceRate: "1" }))).toBe("403 PERMISSION_DENIED");
+    ok(await head.post(`/reviews/${idle.id}/spot-check`, { acceptanceRate: "0.5", comment: "Sảnh còn bụi, thùng rác chưa thay" }));
+    expect(await ledgerOf(idle.id)).toEqual([["ACCEPT", pts], ["CORRECT", -pts / 2]]);
+    expect(code(await head.post(`/reviews/${idle.id}/spot-check`, { acceptanceRate: "0", comment: "Kiểm tra lần hai" }))).toBe("409 INVALID_TRANSITION");
+    // Xác nhận đạt: không sinh chênh lệch điểm
+    ok(await head.post(`/reviews/${doing.id}/spot-check`, { acceptanceRate: "1" }));
+    expect(await ledgerOf(doing.id)).toEqual([["ACCEPT", pts]]);
+    // Việc nghiệm thu thông thường không đi qua kiểm tra ngẫu nhiên
+    ok(await accept(sent.id, "1", { criteriaPassed: null }));
+    expect(code(await head.post(`/reviews/${sent.id}/spot-check`, { acceptanceRate: "0.5", comment: "Không phải việc tự hoàn thành" }))).toBe("409 INVALID_TRANSITION");
+
+    expect(ok(await head.get(`/reviews/spot-check?departmentId=${dept.TV}&from=${day}&to=${day}`)).items).toHaveLength(0);
+    const checked = ok(await head.get(`/reviews/spot-check?departmentId=${dept.TV}&from=${day}&to=${day}&checked=1`)).items as J[];
+    expect(checked.map((i) => i.assignment.id).sort()).toEqual([idle.id, doing.id].sort());
+    expect(ok(await leader.get("/audit-events?entity=review&action=SPOT_CHECK")).items.length).toBeGreaterThanOrEqual(2);
+
+    // Tắt chế độ: không tự hoàn thành nữa
+    ok(await it_.patch(`/departments/${dept.TV}`, { autoCompleteDaily: false }));
+    expect(ok(await head.get("/departments")).items.find((d: J) => d.id === dept.TV).autoCompleteSince).toBeNull();
+    const after = await mk("TV", "Sảnh H");
+    expect(await autoCompleteDaily()).toMatchObject({ completed: 0 });
+    ok(await head.del(`/tasks/${after.taskId}`, { kind: "ASSIGNMENT_ERROR", reason: "Dọn dữ liệu kiểm thử" }));
+    for (const x of [proof, future, old, other]) ok(await head.del(`/tasks/${x.taskId}`, { kind: "ASSIGNMENT_ERROR", reason: "Dọn dữ liệu kiểm thử" }));
   });
 
   it("kiểm tra chất lượng: người được ủy quyền ghi nhận, không sửa được điểm, người vi phạm khắc phục, trưởng phòng xác nhận", async () => {
