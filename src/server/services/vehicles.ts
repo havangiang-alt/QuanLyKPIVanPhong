@@ -183,13 +183,14 @@ export async function listBookings(ctx: Ctx, q: z.output<typeof zBookingQuery>) 
     .where(and(gte(vehicleBookings.endAt, fromVn(q.from)), lt(vehicleBookings.startAt, fromVn(addDays(to, 1))), q.vehicleId ? eq(vehicleBookings.vehicleId, q.vehicleId) : undefined))
     .orderBy(asc(vehicleBookings.startAt))
     .limit(1000);
+  const now = new Date();
   const items = rows
     .filter(({ b }) => a.manage || isLeader(ctx.user) || b.requestedBy === ctx.user.id || (b.driverId && b.driverId === ctx.user.employeeId) || ["APPROVED", "DISPATCHED"].includes(b.status))
     .map(({ b, ...r }) => {
       const mine = b.requestedBy === ctx.user.id;
       const isDriver = !!b.driverId && b.driverId === ctx.user.employeeId;
       const full = a.manage || isLeader(ctx.user) || mine || isDriver;
-      const base = { id: b.id, vehicleId: b.vehicleId, plate: r.plate, vehicleName: r.vehicleName, startAt: b.startAt, endAt: b.endAt, status: b.status, mine, isDriver };
+      const base = { id: b.id, vehicleId: b.vehicleId, plate: r.plate, vehicleName: r.vehicleName, startAt: b.startAt, endAt: b.endAt, status: b.status, mine, isDriver, cancellable: canCancelBooking(b, now) };
       // Người khác chỉ thấy xe bận, không thấy mục đích hay chi phí chuyến đi
       return { ...base, detail: full ? { ...b, driverName: r.driverName, requesterName: r.requesterName, taskTitle: a.manage || isDriver ? r.taskTitle : null } : null };
     });
@@ -269,12 +270,18 @@ export async function decideBooking(ctx: Ctx, id: string, input: z.output<typeof
   });
 }
 
+/** Hủy được khi chờ duyệt, đã duyệt, hoặc đang đi mà chưa đến giờ khởi hành. Đã về/đã hủy/từ chối thì không. */
+export const canCancelBooking = (b: { status: string; startAt: Date }, now = new Date()) =>
+  ["REQUESTED", "APPROVED"].includes(b.status) || (b.status === "DISPATCHED" && b.startAt > now);
+
 export async function cancelBooking(ctx: Ctx, id: string, reason: string) {
   return getDb().transaction(async (tx) => {
     const a = await access(tx, ctx);
     const [b] = await tx.select().from(vehicleBookings).where(eq(vehicleBookings.id, id)).for("update");
     if (!b || !(a.manage || b.requestedBy === ctx.user.id)) throw notFound("Lịch xe");
-    if (!["REQUESTED", "APPROVED"].includes(b.status)) throw conflict("INVALID_TRANSITION", "Chuyến đã xuất xe hoặc đã kết thúc.");
+    // Đã bấm xuất xe nhưng chưa đến giờ khởi hành vẫn hủy được; quá giờ khởi hành thì phải kết thúc chuyến
+    if (!canCancelBooking(b))
+      throw conflict("INVALID_TRANSITION", b.status === "DISPATCHED" ? "Đã đến giờ khởi hành, không hủy được chuyến đang đi." : "Chuyến đã kết thúc hoặc đã hủy.");
     await tx.update(vehicleBookings).set({ status: "CANCELLED", decisionNote: reason }).where(eq(vehicleBookings.id, id));
     await audit(tx, ctx, { entity: "booking", entityId: id, departmentId: a.lx?.id, action: "CANCEL", old: { status: b.status }, reason });
     if (b.driverId) await notifyEmployees(tx, [b.driverId], { type: "TRIP", priority: "IMPORTANT", title: `Hủy chuyến: ${b.destination}`, body: reason, url: "/vehicles" });

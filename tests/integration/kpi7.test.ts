@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import ExcelJS from "exceljs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { closeDb, getDb } from "@/db";
-import { departments, jobVersions, kpiPolicies, qualityFindings, shifts, taskAssignments, taskReviews, taskScoreLedger, vehicleBookings, workPackages } from "@/db/schema";
+import { departments, jobVersions, kpiPolicies, qualityFindings, shifts, taskAssignments, taskReviews, taskScoreLedger, vehicleBookings, vehicles, workPackages } from "@/db/schema";
 import { Decimal } from "@/domain/kpi";
 import { addDays, fromVn, vnDate, vnMonth, weekStartOf } from "@/domain/time";
 import { SAFETY_ITEMS } from "@/lib/vehicle-items";
@@ -605,6 +605,29 @@ describe("Xe và chuyến đi", () => {
     expect(code(await lx1.post(`/vehicle-bookings/${t}/dispatch`, { odoStart: 1000, items }))).toBe("409 VEHICLE_BLOCKED");
     ok(await head.post(`/vehicle-incidents/${inc.id}/resolve`, { resolution: "Đã kiểm tra tại xưởng" }));
     ok(await head.post(`/vehicle-bookings/${t}/cancel`, { reason: "Kết thúc kiểm thử" }));
+  });
+
+  it("hủy được chuyến Đang đi khi chưa đến giờ khởi hành; quá giờ thì không", async () => {
+    const day = addDays(today, 8);
+    const [car0] = await getDb().select({ odo: vehicles.odometer }).from(vehicles).where(eq(vehicles.id, car));
+    const early = await req(day, "08:00", "09:00");
+    ok(await approve(early));
+    ok(await lx1.post(`/vehicle-bookings/${early}/dispatch`, { odoStart: 2000, items }));
+    ok(await hc1.post(`/vehicle-bookings/${early}/cancel`, { reason: "Khách đổi lịch" }));
+    const [b] = await getDb().select().from(vehicleBookings).where(eq(vehicleBookings.id, early));
+    expect(b!.status).toBe("CANCELLED");
+    const late = await req(day, "10:00", "11:00");
+    ok(await approve(late));
+    ok(await lx1.post(`/vehicle-bookings/${late}/dispatch`, { odoStart: 2000, items }));
+    // Đưa chuyến về khung giờ đã qua (còn trống) để giờ khởi hành nằm trong quá khứ
+    const past = addDays(today, -1);
+    await getDb().update(vehicleBookings).set({ startAt: fromVn(past, "03:00"), endAt: fromVn(past, "04:00") }).where(eq(vehicleBookings.id, late));
+    expect(code(await head.post(`/vehicle-bookings/${late}/cancel`, { reason: "Hủy muộn" }))).toBe("409 INVALID_TRANSITION");
+    ok(await lx1.post(`/vehicle-bookings/${late}/return`, { odoEnd: 2005 }));
+    // Chuyến đã kết thúc không hủy được
+    expect(code(await hc1.post(`/vehicle-bookings/${late}/cancel`, { reason: "Hủy sau khi về" }))).toBe("409 INVALID_TRANSITION");
+    // Trả số km về như cũ cho các kịch bản chuyến đi phía sau
+    await getDb().update(vehicles).set({ odometer: car0!.odo }).where(eq(vehicles.id, car));
   });
 
   it("UT-023/024/028 năm chuyến thường = một việc LX.01; chuyến đặc biệt tách riêng LX.02; về muộn không đổi điểm", async () => {

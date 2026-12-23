@@ -220,7 +220,7 @@ function Actions({ b, manage, drivers, odo }: { b: Booking; manage: boolean; dri
       {manage && b.status === "RETURNED" && b.detail?.tripKind === "SPECIAL" && !b.detail.workPackageId && b.detail.driverId && (
         <FormDialog label="Tạo việc LX.02" icon={<PackageCheck />} title="Tạo việc cho chuyến đặc biệt" description="Chuyến này được tính riêng bằng một việc LX.02 và không nằm trong việc tuần LX.01." submit="Tạo việc" done="Đã tạo việc" onSubmit={() => call("POST", "/vehicles/weekly-task", { driverId: b.detail!.driverId, weekStart: weekOf(b.startAt), bookingId: b.id })} />
       )}
-      {(b.mine || manage) && ["REQUESTED", "APPROVED"].includes(b.status) && <FormDialog label="Hủy lịch" icon={<XCircle />} title="Hủy lịch xe này?" fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]} submit="Hủy lịch" danger done="Đã hủy lịch xe" onSubmit={(v) => call("POST", `/vehicle-bookings/${b.id}/cancel`, { reason: str(v.reason) })} />}
+      {(b.mine || manage) && b.cancellable && <FormDialog label="Hủy lịch" icon={<XCircle />} title="Hủy lịch xe này?" fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]} submit="Hủy lịch" danger done="Đã hủy lịch xe" onSubmit={(v) => call("POST", `/vehicle-bookings/${b.id}/cancel`, { reason: str(v.reason) })} />}
     </div>
   );
 }
