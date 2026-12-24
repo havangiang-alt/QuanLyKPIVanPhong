@@ -1,7 +1,6 @@
 /** Dựng tệp PDF / XLSX / CSV từ bảng dữ liệu đã chuẩn bị sẵn; không tính lại điểm. */
 import path from "node:path";
 import ExcelJS from "exceljs";
-import pdfmake from "pdfmake";
 import type { Content, TableCell, TDocumentDefinitions } from "pdfmake/interfaces";
 import { toCsv } from "@/lib/csv";
 import { fmt, fmtDateTime } from "@/lib/labels";
@@ -32,7 +31,12 @@ export const MIME: Record<ExportFormat, string> = {
 };
 
 let ready = false;
+/**
+ * pdfmake chỉ nạp khi xuất PDF: thư viện này kéo theo fontkit bản ESM, nếu nạp sẵn ở đầu tệp
+ * mà môi trường chạy không nạp được thì mọi báo cáo (cả xem bảng, XLSX, CSV) đều lỗi theo.
+ */
 export async function renderPdf(def: TDocumentDefinitions): Promise<Buffer> {
+  const { default: pdfmake } = await import("pdfmake");
   if (!ready) {
     const dir = path.join(process.cwd(), "assets", "fonts");
     const f = (n: string) => path.join(dir, `Roboto-${n}.ttf`);
