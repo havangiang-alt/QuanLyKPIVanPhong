@@ -274,7 +274,8 @@ async function main() {
   const today = vnDate();
   const weeks = mondays(month);
   const past = weeks.filter((w) => addDays(w, 4) < today).slice(-2);
-  const now = weeks.find((w) => w <= today && addDays(w, 6) >= today);
+  // Thứ Bảy, Chủ nhật: tuần này đã qua hạn thứ Sáu nên đã nằm trong các tuần cũ, không lập kế hoạch lần nữa.
+  const now = weeks.find((w) => w <= today && addDays(w, 4) >= today);
   const next = weeks.find((w) => w > today);
   for (const w of past) {
     await plan(w, people);
