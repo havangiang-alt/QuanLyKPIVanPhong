@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import type { listNotifications } from "@/server/services/overview";
 import { Notice } from "./page";
 import { type Me, useMe } from "./session";
+import { useTabBadge } from "./tab-badge";
 
 interface Item { href: string; label: string; icon: LucideIcon; also?: string[] }
 const groups = (me: Me): { title: string; items: Item[] }[] => {
@@ -150,6 +151,7 @@ function Nav({ slim, onPick }: { slim?: boolean; onPick?: () => void }) {
 
 function Bells() {
   const { data, mutate } = useApi<Res<typeof listNotifications>>("/notifications", { refreshInterval: 60_000 });
+  useTabBadge(data?.unread ?? 0);
   const confirm = async (id: string) => {
     await act(() => call("POST", "/notifications/confirm", { id }), "Đã xác nhận");
     await mutate();

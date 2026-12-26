@@ -16,6 +16,9 @@ test("trưởng phòng gửi thông báo chung, nhân viên nhận và xác nh�
   await expect(row.getByText(/^0\/\d+$/).first()).toBeVisible();
 
   const nv = await login(browser, "nhanvien.lt1");
+  // Số chưa xem hiện cả trên tab trình duyệt: "(1) Tên ứng dụng" và chấm đỏ trên biểu tượng tab
+  await expect(nv).toHaveTitle(/^\(\d+\) /);
+  await expect(nv.locator('link[rel~="icon"]').first()).toHaveAttribute("href", /^data:image\/svg\+xml,.*dc2626/);
   await nv.getByRole("button", { name: /^Thông báo, \d+ chưa đọc/ }).click();
   const item = nv.getByRole("menuitem").filter({ hasText: "Lịch nghỉ Tết E2E" });
   await expect(item).toContainText("Đi làm lại 15/02.");
