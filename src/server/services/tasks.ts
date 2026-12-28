@@ -378,7 +378,7 @@ export async function deleteDraft(ctx: Ctx, id: string) {
 
 /* ---------- Kế hoạch tuần ---------- */
 export const zPlanCreate = z.object({ departmentId: z.guid(), weekStart: zWeek, note: zOptText(1000) });
-export const zPlanQuery = z.object({ departmentId: z.guid().optional(), month: zMonth.optional() });
+export const zPlanQuery = z.object({ departmentId: z.guid().optional(), month: zMonth.optional(), weekStart: zWeek.optional() });
 export const zClone = z.object({ weekStart: zWeek });
 
 export async function createPlan(ctx: Ctx, input: z.output<typeof zPlanCreate>) {
@@ -441,6 +441,7 @@ export async function listPlans(ctx: Ctx, q: z.output<typeof zPlanQuery>) {
         scope ? inArray(workPlans.departmentId, scope) : undefined,
         q.month ? gte(workPlans.weekStart, addDays(`${q.month}-01`, -6)) : undefined,
         q.month ? lt(workPlans.weekStart, sql`(${`${q.month}-01`}::date + interval '1 month')`) : undefined,
+        q.weekStart ? eq(workPlans.weekStart, q.weekStart) : undefined,
       ),
     )
     .groupBy(workPlans.id, departments.id)

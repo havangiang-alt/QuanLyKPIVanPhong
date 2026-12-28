@@ -364,6 +364,10 @@ describe("Việc định kỳ và tự nghiệm thu", () => {
     expect(tv(await recurringDrafts("2028-03-11"))).toMatchObject({ created: 0, alreadyExists: 1 });
     expect(ok(await tv1.get(`/week?weekStart=${W2}`)).planned).toHaveLength(0);
     const plan = ok(await head.get(`/work-plans?departmentId=${dept.TV}`)).items.find((p: J) => p.weekStart === W2);
+    // Lọc theo tuần: chỉ trả kế hoạch của đúng tuần đó
+    expect(ok(await head.get(`/work-plans?departmentId=${dept.TV}&weekStart=${W2}`)).items.map((p: J) => p.id)).toEqual([plan.id]);
+    expect(ok(await head.get(`/work-plans?departmentId=${dept.TV}&weekStart=${W1}`)).items.every((p: J) => p.weekStart === W1)).toBe(true);
+    expect((await head.get(`/work-plans?weekStart=2028-03-14`)).status).toBe(400);
     ok(await head.post(`/work-plans/${plan.id}/publish`));
     expect(ok(await tv1.get(`/week?weekStart=${W2}`)).planned).toHaveLength(1);
     const log = ok(await leader.get("/audit-events?entity=work_plan&action=GENERATE")).items;

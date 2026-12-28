@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DataTable } from "@/components/app/data-table";
 import { DeletePlan } from "@/components/app/delete-plan";
-import { DeptPick, FilterBar, MonthPick, thisWeek, useDepartments, useFilters, weekOptions } from "@/components/app/filters";
+import { DeptPick, FilterBar, MonthPick, Pick, thisWeek, useDepartments, useFilters, WeekPick, weekOptions } from "@/components/app/filters";
 import { FormDialog, str } from "@/components/app/form-dialog";
 import { Load, PageHeader, Section } from "@/components/app/page";
 import { Tag } from "@/components/app/status";
@@ -17,8 +17,10 @@ import type { listPlans } from "@/server/services/tasks";
 export default function Plans() {
   const router = useRouter();
   const { scoped } = useDepartments();
-  const [f, set] = useFilters({ month: vnMonth(), dept: "" });
-  const res = useApi<Res<typeof listPlans>>(`/work-plans${qs({ month: f.month, departmentId: f.dept })}`);
+  // Mặc định chỉ xem tuần hiện tại; chọn tuần cũ ở ô Tuần, hoặc chuyển sang xem cả tháng.
+  const [f, set] = useFilters({ view: "week", week: thisWeek(), month: vnMonth(), dept: "" });
+  const byWeek = f.view !== "month";
+  const res = useApi<Res<typeof listPlans>>(`/work-plans${qs({ weekStart: byWeek ? f.week : "", month: byWeek ? "" : f.month, departmentId: f.dept })}`);
   return (
     <>
       <PageHeader title="Kế hoạch tuần" description="Lập nháp, kiểm tra rồi công bố để giao việc cho nhân viên.">
@@ -40,7 +42,8 @@ export default function Plans() {
         <Button asChild><Link href={`/tasks/new${qs({ dept: f.dept })}`}><Plus /> Giao việc</Link></Button>
       </PageHeader>
       <FilterBar>
-        <MonthPick value={f.month} onChange={(month) => set({ month })} />
+        <Pick label="Xem theo" value={byWeek ? "week" : "month"} onChange={(view) => set({ view })} options={[{ value: "week", label: "Tuần" }, { value: "month", label: "Tháng" }]} />
+        {byWeek ? <WeekPick value={f.week} onChange={(week) => set({ week })} /> : <MonthPick value={f.month} onChange={(month) => set({ month })} />}
         <DeptPick value={f.dept} onChange={(dept) => set({ dept })} all="Tất cả" />
       </FilterBar>
       <Load res={res}>
@@ -49,8 +52,8 @@ export default function Plans() {
             <DataTable
               rows={d.items}
               rowKey={(p) => p.id}
-              empty="Chưa có kế hoạch trong tháng này"
-              emptyHint="Chọn Lập tuần mới để bắt đầu."
+              empty={byWeek ? "Chưa có kế hoạch trong tuần này" : "Chưa có kế hoạch trong tháng này"}
+              emptyHint={byWeek ? "Chọn tuần khác ở ô Tuần, hoặc chọn Lập tuần mới để bắt đầu." : "Chọn Lập tuần mới để bắt đầu."}
               cols={[
                 { key: "w", header: "Tuần", mobile: "title", sort: (p) => p.weekStart, cell: (p) => <><Link href={`/work-plans/${p.id}`} className="font-medium text-primary hover:underline">{p.weekLabel}</Link><span className="block text-xs font-normal text-muted-foreground">{fmtDate(p.weekStart)} – {fmtDate(p.weekEnd)}</span></> },
                 { key: "d", header: "Bộ phận", sort: (p) => p.departmentName, cell: (p) => p.departmentName },
